@@ -1,0 +1,9 @@
+# Render Blueprint: New > Blueprint in the Render dashboard, then pick this repository.
+services:
+  - type: web
+    name: sales-intelligence
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true

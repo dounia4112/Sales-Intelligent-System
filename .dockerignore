@@ -1,0 +1,14 @@
+**/node_modules
+frontend/dist
+**/__pycache__
+.git
+.venv
+data
+warehouse
+dashboard
+notebooks
+reports
+.archify
+.claude
+.hallmark
+.pytest_cache
