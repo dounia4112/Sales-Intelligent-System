@@ -215,9 +215,14 @@ def clean():
         SELECT
             cam.campaign_key,
             pr.product_key
-        FROM raw.campaign_skus csk
-        LEFT JOIN staging.stg_campaign cam ON csk.CampaignName = cam.campaign_name
-        LEFT JOIN staging.stg_product pr ON csk.PromotedSKUs = pr.product_code
+        FROM (
+            -- PromotedSKUs holds a comma-separated list, one row per SKU needed
+            SELECT CampaignName,
+                   TRIM(UNNEST(string_split(PromotedSKUs, ','))) AS sku
+            FROM raw.campaign_skus
+        ) csk
+        JOIN staging.stg_campaign cam ON csk.CampaignName = cam.campaign_name
+        JOIN staging.stg_product pr ON csk.sku = pr.product_code
     """)
 
 

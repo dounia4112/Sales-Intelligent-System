@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Next best products</title>
+<meta name="description" content="Pick an account and see the five products to offer it next, with the reason behind each one.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700;800&display=swap">
+<style>
+/* Hallmark · shape: app screen · genre: playful · theme: custom (warm and friendly: apricot paper, plum ink, sunflower, pink, mint)
+ * paper: #FFF3EA · accent: #6E3AA3 plum · display: Gabarito 800 · body: Gabarito 400
+ * nav: a light top bar with pill links · signature: each pick's reason said in a speech bubble, the way a rep would say it on the call · states: full, no matches, no orders yet, data not built, scripting off
+ * axes: apricot/Gabarito/plum · posture: work surface · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V5 · weakest: S, rounded and warm is a common register; the speech-bubble reasons and segment-coloured avatars tie it to this tool */
+/* Hallmark · waive 26b · no disabled attribute or aria-disabled in the markup · every control on this screen is always usable */
+
+:root{
+  --page:#FFF3EA; --surface:#FFFDFB; --surface-2:#FFF8F3; --line:#F3DCCD; --line-2:#E9C9B6;
+  --ink:#2E2140; --ink-2:#5B4B6B; --muted:#7F6F8A;
+  --plum:#6E3AA3; --plum-deep:#4E2478; --plum-soft:#F1E8FA; --on-plum:#FFF8F3;
+  --pink:#D9466F; --pink-soft:#FDE7EE;
+  --sun:#F2B200; --sun-soft:#FFF1C7; --on-sun:#3D2B00;
+  --mint:#2F9A72; --mint-soft:#DDF3EA;
+  --lilac:#F3EBFC; --lilac-line:#DCC8F3;
+  --focus:#6E3AA3;
+  --shadow:0 1px 2px #6E3AA314, 0 20px 40px -30px #6E3AA359;
+  --sig-cooc:var(--plum); --sig-content:var(--pink); --sig-pop:var(--sun); --sig-margin:var(--mint);
+  --av-ent:#6E3AA3; --av-mid:#D9466F; --av-smb:#A87700; --on-av:#FFF8F3;
+  --f:'Gabarito','Trebuchet MS','Segoe UI',system-ui,sans-serif;
+  --r-big:24px; --r-mid:16px; --r-pill:999px;
+  --dur-micro:120ms; --dur-short:240ms;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --page:#1D1626; --surface:#291F34; --surface-2:#30253D; --line:#3D3049; --line-2:#4C3D5A;
+    --ink:#F8EEF5; --ink-2:#D7C8DD; --muted:#AE9DBA;
+    --plum:#C9A3F2; --plum-deep:#E2CCFA; --plum-soft:#3A2A4E; --on-plum:#1D1626;
+    --pink:#FF8DAA; --pink-soft:#4A2533;
+    --sun:#FFCB4D; --sun-soft:#45391A; --on-sun:#FFE7A8;
+    --mint:#6FD3AC; --mint-soft:#1F3D33;
+    --lilac:#33264A; --lilac-line:#4B3A66;
+    --focus:#FFCB4D;
+    --shadow:0 1px 2px #00000040, 0 20px 40px -28px #000000B3;
+    --av-ent:#8E5BC4; --av-mid:#C23A62; --av-smb:#946A00; --on-av:#FFF8F3;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --page:#1D1626; --surface:#291F34; --surface-2:#30253D; --line:#3D3049; --line-2:#4C3D5A;
+  --ink:#F8EEF5; --ink-2:#D7C8DD; --muted:#AE9DBA;
+  --plum:#C9A3F2; --plum-deep:#E2CCFA; --plum-soft:#3A2A4E; --on-plum:#1D1626;
+  --pink:#FF8DAA; --pink-soft:#4A2533;
+  --sun:#FFCB4D; --sun-soft:#45391A; --on-sun:#FFE7A8;
+  --mint:#6FD3AC; --mint-soft:#1F3D33;
+  --lilac:#33264A; --lilac-line:#4B3A66;
+  --focus:#FFCB4D;
+  --shadow:0 1px 2px #00000040, 0 20px 40px -28px #000000B3;
+  --av-ent:#8E5BC4; --av-mid:#C23A62; --av-smb:#946A00; --on-av:#FFF8F3;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{overflow-x:clip}
+body{margin:0;background:var(--page);color:var(--ink);font:400 16px/1.55 var(--f);-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+::selection{background:var(--sun-soft);color:var(--ink)}
+.num{font-variant-numeric:tabular-nums}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+h1,h2,h3{margin:0;color:var(--ink);font-weight:800;text-wrap:balance;overflow-wrap:break-word;min-width:0;letter-spacing:-.01em}
+
+/* ---------- top bar ---------- */
+.bar{position:sticky;top:0;z-index:5;background:var(--surface);box-shadow:0 1px 0 var(--line)}
+.bar .in{max-width:1320px;margin-inline:auto;padding:0 clamp(16px,3vw,40px);min-height:64px;display:flex;align-items:center;gap:24px}
+.mark{display:inline-flex;align-items:center;gap:12px;color:var(--ink);text-decoration:none;font-weight:800;font-size:17px;border-radius:var(--r-mid)}
+.mark svg{width:32px;height:32px}
+.mark .sq{fill:var(--sun)}
+.mark .ln{stroke:var(--ink)}
+.links{display:flex;gap:4px;margin-left:auto}
+.links a{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:var(--r-pill);color:var(--ink-2);text-decoration:none;font-weight:500;transition:background-color var(--dur-micro),color var(--dur-micro)}
+.links a:hover{background:var(--surface-2);color:var(--ink)}
+.links a[aria-current="page"]{background:var(--plum);color:var(--on-plum);font-weight:700}
+
+/* ---------- page ---------- */
+.main{max-width:1320px;margin-inline:auto;padding:36px clamp(16px,3vw,40px) 72px}
+.intro{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 32px;margin-bottom:28px}
+.intro h1{font-size:clamp(28px,3vw,38px);line-height:1.1}
+.intro p{margin:8px 0 0;color:var(--ink-2);font-size:17px;max-width:54ch}
+.stamp{font-size:14px;color:var(--muted)}
+.work{display:grid;grid-template-columns:minmax(280px,360px) minmax(0,1fr);gap:24px;align-items:start}
+.surface{background:var(--surface);border-radius:var(--r-big);box-shadow:var(--shadow);min-width:0}
+
+/* ---------- account list ---------- */
+.accounts{position:sticky;top:88px;display:flex;flex-direction:column;max-height:calc(100vh - 112px);max-height:calc(100dvh - 112px)}
+.accounts .head{padding:24px 20px 16px;display:grid;gap:12px}
+.accounts h2{font-size:20px}
+.field{position:relative}
+.field svg{position:absolute;left:16px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.field input{width:100%;height:44px;border:2px solid var(--line);border-radius:var(--r-pill);background:var(--surface-2);padding:0 16px 0 44px;font-size:16px;transition:border-color var(--dur-micro)}
+.field input::placeholder{color:var(--muted)}
+.field input:hover{border-color:var(--line-2)}
+.field input:focus-visible{outline:none;border-color:var(--plum);background:var(--surface)}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{min-height:36px;padding:0 12px;border:2px solid var(--line);border-radius:var(--r-pill);background:transparent;font-size:15px;font-weight:500;color:var(--ink-2);cursor:pointer;white-space:nowrap;transition:background-color var(--dur-micro),color var(--dur-micro),border-color var(--dur-micro)}
+.seg button:hover{border-color:var(--line-2);color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--plum-soft);border-color:var(--plum);color:var(--plum-deep);font-weight:700}
+.seg button:active{transform:scale(.97)}
+.count{font-size:14px;color:var(--muted)}
+.list{list-style:none;margin:0;padding:0 8px 12px;overflow-y:auto;min-height:0}
+.acct{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:0 12px;width:100%;min-height:60px;padding:8px 12px;border:0;border-radius:var(--r-mid);background:transparent;text-align:left;cursor:pointer;transition:background-color var(--dur-micro)}
+.acct:hover{background:var(--surface-2)}
+.acct[aria-current="true"]{background:var(--plum-soft)}
+.acct[aria-current="true"] .an{color:var(--plum-deep);font-weight:700}
+.av{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:var(--on-av);font-weight:700;font-size:14px;background:var(--av-ent)}
+.av.mid{background:var(--av-mid)}
+.av.smb{background:var(--av-smb)}
+.acct .an{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acct .am{display:block;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acct .ao{font-size:14px;color:var(--muted);white-space:nowrap}
+.list .none{padding:24px 12px;color:var(--ink-2)}
+.list .none button{margin-top:12px}
+
+/* ---------- the brief ---------- */
+#brief{display:grid;gap:24px;min-width:0;scroll-margin-top:88px}
+#brief.fresh .who{animation:fresh var(--dur-short) ease-out}
+@keyframes fresh{from{opacity:.4;transform:translateY(8px)}to{opacity:1;transform:none}}
+.who{padding:28px 32px}
+.who .top{display:flex;align-items:center;gap:20px}
+.who .av{width:64px;height:64px;font-size:22px;flex:none}
+.who h2{font-size:clamp(28px,3.2vw,40px);line-height:1.08}
+.who .sub{color:var(--ink-2);margin-top:4px}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:24px 0 0;padding:20px 0 0;border-top:2px dashed var(--line)}
+.facts dt{font-size:14px;color:var(--muted)}
+.facts dd{margin:2px 0 0;font-weight:700;font-size:20px}
+
+.block{padding:28px 32px}
+.bhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin-bottom:20px}
+.bhead h3{font-size:24px}
+.bhead p{margin:4px 0 0;color:var(--muted)}
+.key{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.key li{display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 8px;border-radius:var(--r-pill);background:var(--surface-2);font-size:14px;color:var(--ink-2)}
+.key i{width:12px;height:12px;border-radius:50%;display:inline-block}
+
+/* picks */
+.picks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.pick{display:grid;grid-template-columns:48px minmax(0,1fr) minmax(180px,220px);gap:4px 20px;padding:20px 16px;border-radius:var(--r-mid);align-items:start;transition:background-color var(--dur-micro)}
+.pick:hover{background:var(--surface-2)}
+.rank{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--plum);color:var(--on-plum);font-weight:800;font-size:20px}
+.pname{font-weight:700;font-size:19px}
+.pmeta{font-size:15px;color:var(--muted)}
+.bubble{display:inline-block;margin:12px 0 0;padding:8px 16px;border-radius:var(--r-mid);border-top-left-radius:4px;background:var(--pink-soft);color:var(--ink)}
+.bubble.cooc{background:var(--plum-soft)}
+.bubble.pop{background:var(--sun-soft)}
+.bubble.margin{background:var(--mint-soft)}
+.why{display:grid;gap:8px;padding-top:8px}
+.pillbar{display:flex;height:14px;border-radius:var(--r-pill);background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.pillbar span{display:block;height:100%}
+.pillbar span + span{box-shadow:-2px 0 0 var(--surface)}
+.score{display:flex;align-items:baseline;justify-content:space-between;font-size:14px;color:var(--muted)}
+.score b{font-weight:800;font-size:20px;color:var(--ink)}
+.cold{margin:0 0 16px;padding:12px 20px;border-radius:var(--r-mid);background:var(--sun-soft);color:var(--on-sun)}
+
+.split{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(280px,1fr);gap:24px;align-items:start}
+
+/* history */
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-weight:500;font-size:14px;color:var(--muted);text-align:left;padding:0 12px 8px 0;white-space:nowrap}
+.tbl td{padding:12px 12px 12px 0;border-top:2px dashed var(--line);vertical-align:top}
+.tbl .r{text-align:right;padding-right:0}
+.tbl .sub{display:block;font-size:14px;color:var(--muted)}
+.empty{padding:24px;border-radius:var(--r-mid);background:var(--surface-2);color:var(--ink-2)}
+
+/* trust */
+.trust{padding:28px 28px 24px;background:var(--lilac);border:2px solid var(--lilac-line);box-shadow:none}
+.trust h3{font-size:22px}
+.trust p{margin:12px 0 0;color:var(--ink-2)}
+.trust b{color:var(--ink);font-weight:800}
+.cmp{display:grid;gap:12px;margin:20px 0 0;padding:0}
+.cmp div{display:grid;grid-template-columns:112px minmax(0,1fr) 44px;gap:12px;align-items:center}
+.cmp dt{font-size:15px}
+.cmp dd{margin:0}
+.cmp .t{height:12px;border-radius:var(--r-pill);background:var(--surface);overflow:hidden}
+.cmp .t span{display:block;height:100%;border-radius:var(--r-pill);background:var(--line-2)}
+.cmp .ours dt{font-weight:800}
+.cmp .ours .t span{background:var(--plum)}
+.cmp .v{font-weight:700;text-align:right}
+.trust small{display:block;margin-top:16px;font-size:14px;color:var(--muted)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 20px;border:2px solid var(--plum);border-radius:var(--r-pill);background:transparent;color:var(--plum-deep);font-weight:700;cursor:pointer;transition:background-color var(--dur-micro),color var(--dur-micro)}
+.btn:hover{background:var(--plum);color:var(--on-plum)}
+.btn:active{transform:scale(.97)}
+
+.fail{padding:32px;max-width:640px}
+.fail h2{font-size:24px}
+.fail code{background:var(--surface-2);padding:2px 8px;border-radius:8px}
+
+/* ---------- responsive ---------- */
+@media (max-width:1180px){ .split{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:1060px){
+  .pick{grid-template-columns:44px minmax(0,1fr)}
+  .why{grid-column:2;max-width:320px}
+}
+@media (max-width:960px){
+  .work{grid-template-columns:minmax(0,1fr)}
+  .accounts{position:static;max-height:none}
+  .list{max-height:44vh}
+  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  .links a.hide-sm{display:none}
+  .mark span{display:none}
+  .who,.block,.trust{padding:24px 20px}
+  .who .av{width:52px;height:52px;font-size:18px}
+  .pick{padding:16px 4px;gap:4px 12px}
+  .tbl .hide-sm{display:none}
+  .cmp div{grid-template-columns:96px minmax(0,1fr) 40px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+  </defs>
+</svg>
+
+<header class="bar">
+  <div class="in">
+    <a class="mark" href="index.html#overview" aria-label="Sales Intelligence dashboard home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect class="sq" x="1" y="1" width="30" height="30" rx="10"/><path class="ln" d="M10 22v-5M16 22V10M22 22v-8" stroke-width="3" stroke-linecap="round"/></svg>
+      <span>Sales Intelligence</span>
+    </a>
+    <nav class="links" aria-label="Dashboard pages">
+      <a class="hide-sm" href="index.html#overview">Overview</a>
+      <a class="hide-sm" href="index.html#accounts">Accounts</a>
+      <a class="hide-sm" href="index.html#operations">Operations</a>
+      <a href="recommendations.html" aria-current="page">Recommend</a>
+    </nav>
+  </div>
+</header>
+
+<main class="main">
+  <div class="intro">
+    <div>
+      <h1>Next best products</h1>
+      <p>Pick an account to see five products worth offering it next, and why each one made the list.</p>
+    </div>
+    <div class="stamp" id="stamp"></div>
+  </div>
+
+  <noscript>
+    <div class="surface fail">
+      <h2>This page needs JavaScript</h2>
+      <p>The recommendations are built in the browser from data inside this file. Turn on JavaScript to see them, or run <code>python -m ml.show_recommendations</code> for the same list in a terminal.</p>
+    </div>
+  </noscript>
+
+  <div class="surface fail" id="nodata" hidden>
+    <h2>No recommendation data in this page yet</h2>
+    <p>This is the page template. Build the real page with <code>python dashboard/build_recommendations.py</code> after running the recommender and the Parquet export.</p>
+  </div>
+
+  <div class="work" id="work" hidden>
+    <aside class="surface accounts" aria-labelledby="acct-h">
+      <div class="head">
+        <h2 id="acct-h">Accounts</h2>
+        <label class="field">
+          <span class="vh">Search accounts</span>
+          <svg aria-hidden="true"><use href="#i-search"/></svg>
+          <input id="q" type="search" name="account-search" autocomplete="off" placeholder="Search by name">
+        </label>
+        <div class="seg" role="group" aria-label="Segment" id="seg"></div>
+        <div class="count" id="count" aria-live="polite"></div>
+      </div>
+      <ul class="list" id="list"></ul>
+    </aside>
+
+    <div id="brief" aria-live="polite"></div>
+  </div>
+</main>
+
+<script>
+const D = /*__DATA__*/null;
+
+const SIGNALS = [
+  { key: 'cooc', label: 'Bought together', color: 'var(--sig-cooc)' },
+  { key: 'content', label: 'Similar product', color: 'var(--sig-content)' },
+  { key: 'popularity', label: 'Popular in segment', color: 'var(--sig-pop)' },
+  { key: 'margin', label: 'Margin', color: 'var(--sig-margin)' },
+];
+const BUBBLE = { BOUGHT_TOGETHER: 'cooc', SIMILAR: 'content', POPULAR_IN_SEGMENT: 'pop', POPULAR: 'pop', HIGH_MARGIN: 'margin' };
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const date = d => `${+d.slice(8, 10)} ${MON[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`;
+const money = v => '$' + Math.round(v).toLocaleString('en-US');
+const pct = v => Math.round(v * 100) + '%';
+const initials = n => n.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+const avClass = seg => seg === 'Mid-Market' ? 'mid' : seg === 'SMB' ? 'smb' : '';
+
+if (!D) {
+  $('#nodata').hidden = false;
+} else {
+  const W = D.weights && Object.keys(D.weights).length ? D.weights : { cooc: 0.4, content: 0.3, popularity: 0.25, margin: 0.05 };
+  const P = D.products;
+
+  // One summary row per account, most recent buyers first, never-ordered last.
+  const accounts = Object.entries(D.customers).map(([id, c]) => {
+    const h = D.history[id] || [];
+    return {
+      id, name: c[0], segment: c[1], region: c[2], manager: c[3], terms: c[4], history: h,
+      orders: new Set(h.map(l => l[4])).size,
+      last: h.length ? h[0][0] : '',
+      spent: h.reduce((t, l) => t + l[3], 0),
+    };
+  }).sort((a, b) => (b.last || '').localeCompare(a.last || '') || a.name.localeCompare(b.name));
+  const byId = Object.fromEntries(accounts.map(a => [a.id, a]));
+  const segments = ['All', ...[...new Set(accounts.map(a => a.segment))].sort()];
+
+  const state = { q: '', seg: 'All', id: null };
+  try {
+    const m = /account=(\d+)/.exec(location.hash);
+    if (m && byId[m[1]]) state.id = m[1];
+  } catch (e) {}
+  if (!state.id) state.id = accounts[0].id;
+
+  $('#stamp').textContent = `Model ${D.model}, built ${date(D.generated)}`;
+  $('#work').hidden = false;
+
+  // ---------- segment filter ----------
+  $('#seg').innerHTML = segments.map(s => `<button type="button" data-seg="${esc(s)}" aria-pressed="${s === state.seg}">${esc(s)}</button>`).join('');
+  $('#seg').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    state.seg = b.dataset.seg;
+    $('#seg').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    renderList();
+  });
+  $('#q').addEventListener('input', e => { state.q = e.target.value.trim().toLowerCase(); renderList(); });
+
+  // ---------- account list ----------
+  function renderList() {
+    const shown = accounts.filter(a =>
+      (state.seg === 'All' || a.segment === state.seg) && (!state.q || a.name.toLowerCase().includes(state.q)));
+    $('#count').textContent = shown.length === accounts.length ? `${accounts.length} accounts` : `${shown.length} of ${accounts.length} accounts`;
+    if (!shown.length) {
+      $('#list').innerHTML = `<li class="none">No account matches that search.<br><button type="button" class="btn" id="clear">Clear search and filter</button></li>`;
+      $('#clear').addEventListener('click', () => {
+        state.q = ''; state.seg = 'All'; $('#q').value = '';
+        $('#seg').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.seg === 'All'));
+        renderList(); $('#q').focus();
+      });
+      return;
+    }
+    $('#list').innerHTML = shown.map(a => `
+      <li><button type="button" class="acct" data-id="${a.id}" aria-current="${a.id === state.id}">
+        <span class="av ${avClass(a.segment)}" aria-hidden="true">${esc(initials(a.name))}</span>
+        <span><span class="an">${esc(a.name)}</span><span class="am">${esc(a.segment)}, ${esc(a.region)}</span></span>
+        <span class="ao num">${a.orders ? (a.orders === 1 ? '1 order' : a.orders + ' orders') : 'New'}</span>
+      </button></li>`).join('');
+  }
+  $('#list').addEventListener('click', e => {
+    const b = e.target.closest('.acct'); if (!b) return;
+    select(b.dataset.id);
+  });
+
+  function select(id) {
+    state.id = id;
+    $('#list').querySelectorAll('.acct').forEach(b => b.setAttribute('aria-current', b.dataset.id === id));
+    try { history.replaceState(null, '', '#account=' + id); } catch (e) {}
+    renderBrief();
+    // If the page was scrolled, the update would happen off screen: bring it into view.
+    const brief = $('#brief');
+    const top = brief.getBoundingClientRect().top;
+    if (top < 64 || top > window.innerHeight * 0.6) brief.scrollIntoView({ block: 'start' });
+    brief.classList.remove('fresh'); void brief.offsetWidth; brief.classList.add('fresh');
+  }
+
+  // ---------- the brief ----------
+  function pillbar(r) {
+    const parts = SIGNALS.map((s, i) => ({ ...s, v: W[s.key] * r.s[i] })).filter(p => p.v > 0.0005);
+    const spans = parts.map(p => `<span style="width:${(p.v * 100).toFixed(1)}%;background:${p.color}"></span>`).join('');
+    const said = [...parts].sort((a, b) => b.v - a.v).map(p => `${p.label} ${p.v.toFixed(2)}`).join(', ');
+    return `<div class="why">
+      <div class="pillbar" role="img" aria-label="Score ${r.score.toFixed(2)} out of 1: ${esc(said)}" title="${esc(said)}">${spans}</div>
+      <div class="score"><span>Score out of 1</span><b class="num">${r.score.toFixed(2)}</b></div>
+    </div>`;
+  }
+
+  function renderBrief() {
+    const a = byId[state.id];
+    const recs = D.recs[a.id] || [];
+    const cold = !a.history.length;
+
+    const picks = recs.length ? `<ol class="picks">${recs.map((r, i) => {
+      const p = P[r.p];
+      return `<li class="pick">
+        <div class="rank num" aria-hidden="true">${i + 1}</div>
+        <div>
+          <div class="pname">${esc(p[0])}</div>
+          <div class="pmeta">${esc(p[1])}, ${esc(p[2])}, ${esc(p[3])}. List price <span class="num">${money(p[4])}</span></div>
+          <p class="bubble ${BUBBLE[r.code] || ''}">${esc(r.why)}.</p>
+        </div>
+        ${pillbar(r)}
+      </li>`;
+    }).join('')}</ol>` : `<div class="empty">No recommendations were generated for this account. Rerun the recommender to include it.</div>`;
+
+    const hist = cold
+      ? `<div class="empty">No orders yet. The picks above come from what other ${esc(a.segment)} accounts buy most.</div>`
+      : `<table class="tbl">
+          <thead><tr><th scope="col">Date</th><th scope="col">Product</th><th scope="col" class="r hide-sm">Qty</th><th scope="col" class="r">Net</th></tr></thead>
+          <tbody>${a.history.map(l => {
+            const p = P[l[1]] || ['Unknown product', '', '', ''];
+            return `<tr><td class="num">${date(l[0])}</td><td>${esc(p[0])}<span class="sub">${esc(p[1])}, ${esc(p[3])}</span></td><td class="r num hide-sm">${l[2]}</td><td class="r num">${money(l[3])}</td></tr>`;
+          }).join('')}</tbody>
+        </table>`;
+
+    $('#brief').innerHTML = `
+      <section class="surface who" aria-labelledby="who-h">
+        <div class="top">
+          <span class="av ${avClass(a.segment)}" aria-hidden="true">${esc(initials(a.name))}</span>
+          <div>
+            <h2 id="who-h">${esc(a.name)}</h2>
+            <div class="sub">${esc(a.segment)} account in ${esc(a.region)}, looked after by ${esc(a.manager)}. Pays on ${esc(a.terms)}.</div>
+          </div>
+        </div>
+        <dl class="facts">
+          <div><dt>Orders</dt><dd class="num">${a.orders}</dd></div>
+          <div><dt>Products bought</dt><dd class="num">${new Set(a.history.map(l => l[1])).size}</dd></div>
+          <div><dt>Net spend</dt><dd class="num">${money(a.spent)}</dd></div>
+          <div><dt>Last order</dt><dd class="num">${a.last ? date(a.last) : 'None yet'}</dd></div>
+        </dl>
+      </section>
+
+      <section class="surface block" aria-labelledby="picks-h">
+        <div class="bhead">
+          <div><h3 id="picks-h">Offer next</h3><p>Products this account has not bought yet, best first.</p></div>
+          <ul class="key" aria-label="What the score is made of">
+            ${SIGNALS.map(s => `<li><i style="background:${s.color}"></i>${s.label}</li>`).join('')}
+          </ul>
+        </div>
+        ${cold ? `<p class="cold">This account has never ordered, so only segment popularity and margin can score its picks.</p>` : ''}
+        ${picks}
+      </section>
+
+      <div class="split">
+        <section class="surface block" aria-labelledby="hist-h">
+          <div class="bhead"><div><h3 id="hist-h">Bought so far</h3><p>The orders the picks are based on, newest first.</p></div></div>
+          ${hist}
+        </section>
+        ${trust()}
+      </div>
+    `;
+  }
+
+  // ---------- how far to trust this ----------
+  function trust() {
+    const S = D.scores || {};
+    const ours = S[D.in_use], rnd = S['random (chance level)'], pop = S['global_popularity (baseline)'];
+    if (!ours || !rnd || !pop) return '';
+    const [start, end] = (D.holdout && D.holdout[0]) || [];
+    let period = 'the most recent months';
+    if (start && end) {
+      const e = new Date(end + 'T00:00:00Z'); e.setUTCDate(e.getUTCDate() - 1);
+      period = `${MON[+start.slice(5, 7) - 1]} to ${MON[e.getUTCMonth()]} ${e.getUTCFullYear()}`;
+    }
+    const hits = Math.round(ours.hit * ours.customers);
+    const max = Math.max(ours.hit, rnd.hit, pop.hit) || 1;
+    const row = (name, s, cls = '') => `<div class="${cls}"><dt>${name}</dt><dd><div class="t"><span style="width:${(s.hit / max * 100).toFixed(1)}%"></span></div></dd><dd class="v num">${pct(s.hit)}</dd></div>`;
+    const ps = Object.values(D.pattern || {});
+    const noPattern = ps.length && ps.every(p => p >= 0.05);
+    return `<aside class="surface trust" aria-labelledby="trust-h">
+      <h3 id="trust-h">How far to trust these picks</h3>
+      <p>We hid the orders from ${period} and asked the model to predict them. For <b>${hits} of ${ours.customers}</b> accounts, one of the five picks was something they went on to buy. Random picks did about as well.</p>
+      <dl class="cmp" aria-label="Accounts where a pick was bought">
+        ${row('This model', ours, 'ours')}
+        ${row('Random picks', rnd)}
+        ${row('Most popular', pop)}
+      </dl>
+      ${noPattern ? `<p>The data is the reason, not the model: customers here buy across categories and brands no more often than chance. Use the picks to start a conversation, not as a forecast.</p>` : ''}
+      <small>On test data with a real buying pattern, the same model found a bought product about three times as often as random picks.</small>
+    </aside>`;
+  }
+
+  renderList();
+  renderBrief();
+}
+</script>
+</body>
+</html>

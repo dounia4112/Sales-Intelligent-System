@@ -1,0 +1,531 @@
+{
+  "model_version": "hybrid-v1",
+  "generated_at": "2026-12-04T21:16:21+00:00",
+  "top_k": 5,
+  "tuning_folds": [
+    [
+      "2025-10-01",
+      "2026-01-01"
+    ],
+    [
+      "2026-01-01",
+      "2026-04-01"
+    ],
+    [
+      "2026-04-01",
+      "2026-07-01"
+    ]
+  ],
+  "holdout_folds": [
+    [
+      "2026-07-01",
+      "2026-11-01"
+    ]
+  ],
+  "weights_used": {
+    "cooc": 0.4,
+    "content": 0.3,
+    "popularity": 0.25,
+    "margin": 0.05
+  },
+  "weight_selection": {
+    "tuned_weights": {
+      "cooc": 0.9,
+      "content": 0.0,
+      "popularity": 0.1,
+      "margin": 0.0
+    },
+    "default_weights": {
+      "cooc": 0.4,
+      "content": 0.3,
+      "popularity": 0.25,
+      "margin": 0.05
+    },
+    "ndcg_gain_vs_default": 0.0479,
+    "gain_90pct_interval": [
+      -0.009,
+      0.1216
+    ],
+    "kept": "default"
+  },
+  "purchase_structure_test": {
+    "category": {
+      "observed_same_share": 0.1843,
+      "chance_same_share": 0.1729,
+      "p_value": 0.262
+    },
+    "subcategory": {
+      "observed_same_share": 0.0645,
+      "chance_same_share": 0.057,
+      "p_value": 0.286
+    },
+    "brand": {
+      "observed_same_share": 0.1083,
+      "chance_same_share": 0.1012,
+      "p_value": 0.312
+    }
+  },
+  "scores": [
+    {
+      "model": "random (chance level)",
+      "split": "tuning",
+      "segment": "all",
+      "customers": 27,
+      "hit": 0.217,
+      "precision": 0.0492,
+      "recall": 0.084,
+      "ndcg": 0.0699,
+      "category_hit": 0.857,
+      "coverage": 0.7627
+    },
+    {
+      "model": "random (chance level)",
+      "split": "holdout",
+      "segment": "all",
+      "customers": 18,
+      "hit": 0.2122,
+      "precision": 0.0453,
+      "recall": 0.0828,
+      "ndcg": 0.0658,
+      "category_hit": 0.9022,
+      "coverage": 0.8027
+    },
+    {
+      "model": "global_popularity (baseline)",
+      "split": "tuning",
+      "segment": "all",
+      "customers": 27,
+      "hit": 0.2963,
+      "precision": 0.0667,
+      "recall": 0.1084,
+      "ndcg": 0.0976,
+      "category_hit": 0.8519,
+      "coverage": 0.2167
+    },
+    {
+      "model": "global_popularity (baseline)",
+      "split": "tuning",
+      "segment": "new",
+      "customers": 15,
+      "hit": 0.2667,
+      "precision": 0.0533,
+      "recall": 0.0578,
+      "ndcg": 0.0532,
+      "category_hit": 0.7333,
+      "coverage": 0.15
+    },
+    {
+      "model": "global_popularity (baseline)",
+      "split": "tuning",
+      "segment": "returning",
+      "customers": 12,
+      "hit": 0.3333,
+      "precision": 0.0833,
+      "recall": 0.1716,
+      "ndcg": 0.1531,
+      "category_hit": 1.0,
+      "coverage": 0.2167
+    },
+    {
+      "model": "global_popularity (baseline)",
+      "split": "holdout",
+      "segment": "all",
+      "customers": 18,
+      "hit": 0.1111,
+      "precision": 0.0444,
+      "recall": 0.0472,
+      "ndcg": 0.0489,
+      "category_hit": 0.8333,
+      "coverage": 0.1167
+    },
+    {
+      "model": "global_popularity (baseline)",
+      "split": "holdout",
+      "segment": "new",
+      "customers": 8,
+      "hit": 0.125,
+      "precision": 0.025,
+      "recall": 0.0312,
+      "ndcg": 0.0244,
+      "category_hit": 0.75,
+      "coverage": 0.0833
+    },
+    {
+      "model": "global_popularity (baseline)",
+      "split": "holdout",
+      "segment": "returning",
+      "customers": 10,
+      "hit": 0.1,
+      "precision": 0.06,
+      "recall": 0.06,
+      "ndcg": 0.0684,
+      "category_hit": 0.9,
+      "coverage": 0.1167
+    },
+    {
+      "model": "segment_popularity",
+      "split": "tuning",
+      "segment": "all",
+      "customers": 27,
+      "hit": 0.2222,
+      "precision": 0.0519,
+      "recall": 0.0691,
+      "ndcg": 0.0669,
+      "category_hit": 0.963,
+      "coverage": 0.4
+    },
+    {
+      "model": "segment_popularity",
+      "split": "tuning",
+      "segment": "new",
+      "customers": 15,
+      "hit": 0.2667,
+      "precision": 0.0667,
+      "recall": 0.0856,
+      "ndcg": 0.0747,
+      "category_hit": 1.0,
+      "coverage": 0.3167
+    },
+    {
+      "model": "segment_popularity",
+      "split": "tuning",
+      "segment": "returning",
+      "customers": 12,
+      "hit": 0.1667,
+      "precision": 0.0333,
+      "recall": 0.0486,
+      "ndcg": 0.0572,
+      "category_hit": 0.9167,
+      "coverage": 0.3667
+    },
+    {
+      "model": "segment_popularity",
+      "split": "holdout",
+      "segment": "all",
+      "customers": 18,
+      "hit": 0.1667,
+      "precision": 0.0444,
+      "recall": 0.0639,
+      "ndcg": 0.0436,
+      "category_hit": 0.8333,
+      "coverage": 0.2667
+    },
+    {
+      "model": "segment_popularity",
+      "split": "holdout",
+      "segment": "new",
+      "customers": 8,
+      "hit": 0.125,
+      "precision": 0.025,
+      "recall": 0.0312,
+      "ndcg": 0.0308,
+      "category_hit": 0.875,
+      "coverage": 0.1833
+    },
+    {
+      "model": "segment_popularity",
+      "split": "holdout",
+      "segment": "returning",
+      "customers": 10,
+      "hit": 0.2,
+      "precision": 0.06,
+      "recall": 0.09,
+      "ndcg": 0.0538,
+      "category_hit": 0.8,
+      "coverage": 0.2667
+    },
+    {
+      "model": "co_purchase_only",
+      "split": "tuning",
+      "segment": "all",
+      "customers": 27,
+      "hit": 0.2963,
+      "precision": 0.0593,
+      "recall": 0.0991,
+      "ndcg": 0.0762,
+      "category_hit": 0.8148,
+      "coverage": 0.5167
+    },
+    {
+      "model": "co_purchase_only",
+      "split": "tuning",
+      "segment": "new",
+      "customers": 15,
+      "hit": 0.2667,
+      "precision": 0.0533,
+      "recall": 0.0578,
+      "ndcg": 0.0532,
+      "category_hit": 0.7333,
+      "coverage": 0.15
+    },
+    {
+      "model": "co_purchase_only",
+      "split": "tuning",
+      "segment": "returning",
+      "customers": 12,
+      "hit": 0.3333,
+      "precision": 0.0667,
+      "recall": 0.1508,
+      "ndcg": 0.105,
+      "category_hit": 0.9167,
+      "coverage": 0.4667
+    },
+    {
+      "model": "co_purchase_only",
+      "split": "holdout",
+      "segment": "all",
+      "customers": 18,
+      "hit": 0.1111,
+      "precision": 0.0222,
+      "recall": 0.025,
+      "ndcg": 0.0297,
+      "category_hit": 0.8333,
+      "coverage": 0.55
+    },
+    {
+      "model": "co_purchase_only",
+      "split": "holdout",
+      "segment": "new",
+      "customers": 8,
+      "hit": 0.125,
+      "precision": 0.025,
+      "recall": 0.0312,
+      "ndcg": 0.0244,
+      "category_hit": 0.75,
+      "coverage": 0.0833
+    },
+    {
+      "model": "co_purchase_only",
+      "split": "holdout",
+      "segment": "returning",
+      "customers": 10,
+      "hit": 0.1,
+      "precision": 0.02,
+      "recall": 0.02,
+      "ndcg": 0.0339,
+      "category_hit": 0.9,
+      "coverage": 0.55
+    },
+    {
+      "model": "content_only",
+      "split": "tuning",
+      "segment": "all",
+      "customers": 27,
+      "hit": 0.2963,
+      "precision": 0.0593,
+      "recall": 0.0744,
+      "ndcg": 0.0588,
+      "category_hit": 0.5926,
+      "coverage": 0.6833
+    },
+    {
+      "model": "content_only",
+      "split": "tuning",
+      "segment": "new",
+      "customers": 15,
+      "hit": 0.2667,
+      "precision": 0.0533,
+      "recall": 0.0578,
+      "ndcg": 0.0532,
+      "category_hit": 0.7333,
+      "coverage": 0.15
+    },
+    {
+      "model": "content_only",
+      "split": "tuning",
+      "segment": "returning",
+      "customers": 12,
+      "hit": 0.3333,
+      "precision": 0.0667,
+      "recall": 0.0952,
+      "ndcg": 0.0659,
+      "category_hit": 0.4167,
+      "coverage": 0.6333
+    },
+    {
+      "model": "content_only",
+      "split": "holdout",
+      "segment": "all",
+      "customers": 18,
+      "hit": 0.1667,
+      "precision": 0.0333,
+      "recall": 0.0389,
+      "ndcg": 0.0273,
+      "category_hit": 0.6667,
+      "coverage": 0.55
+    },
+    {
+      "model": "content_only",
+      "split": "holdout",
+      "segment": "new",
+      "customers": 8,
+      "hit": 0.125,
+      "precision": 0.025,
+      "recall": 0.0312,
+      "ndcg": 0.0244,
+      "category_hit": 0.75,
+      "coverage": 0.0833
+    },
+    {
+      "model": "content_only",
+      "split": "holdout",
+      "segment": "returning",
+      "customers": 10,
+      "hit": 0.2,
+      "precision": 0.04,
+      "recall": 0.045,
+      "ndcg": 0.0297,
+      "category_hit": 0.6,
+      "coverage": 0.5333
+    },
+    {
+      "model": "hybrid_default",
+      "split": "tuning",
+      "segment": "all",
+      "customers": 27,
+      "hit": 0.2963,
+      "precision": 0.0593,
+      "recall": 0.0794,
+      "ndcg": 0.066,
+      "category_hit": 0.7778,
+      "coverage": 0.6333
+    },
+    {
+      "model": "hybrid_default",
+      "split": "tuning",
+      "segment": "new",
+      "customers": 15,
+      "hit": 0.2,
+      "precision": 0.04,
+      "recall": 0.05,
+      "ndcg": 0.0335,
+      "category_hit": 0.8667,
+      "coverage": 0.3333
+    },
+    {
+      "model": "hybrid_default",
+      "split": "tuning",
+      "segment": "returning",
+      "customers": 12,
+      "hit": 0.4167,
+      "precision": 0.0833,
+      "recall": 0.1161,
+      "ndcg": 0.1067,
+      "category_hit": 0.6667,
+      "coverage": 0.5333
+    },
+    {
+      "model": "hybrid_default",
+      "split": "holdout",
+      "segment": "all",
+      "customers": 18,
+      "hit": 0.1667,
+      "precision": 0.0333,
+      "recall": 0.0528,
+      "ndcg": 0.0666,
+      "category_hit": 0.7778,
+      "coverage": 0.5
+    },
+    {
+      "model": "hybrid_default",
+      "split": "holdout",
+      "segment": "new",
+      "customers": 8,
+      "hit": 0.125,
+      "precision": 0.025,
+      "recall": 0.0312,
+      "ndcg": 0.0308,
+      "category_hit": 0.875,
+      "coverage": 0.1833
+    },
+    {
+      "model": "hybrid_default",
+      "split": "holdout",
+      "segment": "returning",
+      "customers": 10,
+      "hit": 0.2,
+      "precision": 0.04,
+      "recall": 0.07,
+      "ndcg": 0.0952,
+      "category_hit": 0.7,
+      "coverage": 0.4667
+    },
+    {
+      "model": "hybrid_tuned",
+      "split": "tuning",
+      "segment": "all",
+      "customers": 27,
+      "hit": 0.3704,
+      "precision": 0.0815,
+      "recall": 0.1423,
+      "ndcg": 0.1139,
+      "category_hit": 0.963,
+      "coverage": 0.6
+    },
+    {
+      "model": "hybrid_tuned",
+      "split": "tuning",
+      "segment": "new",
+      "customers": 15,
+      "hit": 0.2667,
+      "precision": 0.0667,
+      "recall": 0.0856,
+      "ndcg": 0.0747,
+      "category_hit": 1.0,
+      "coverage": 0.3167
+    },
+    {
+      "model": "hybrid_tuned",
+      "split": "tuning",
+      "segment": "returning",
+      "customers": 12,
+      "hit": 0.5,
+      "precision": 0.1,
+      "recall": 0.2133,
+      "ndcg": 0.163,
+      "category_hit": 0.9167,
+      "coverage": 0.5
+    },
+    {
+      "model": "hybrid_tuned",
+      "split": "holdout",
+      "segment": "all",
+      "customers": 18,
+      "hit": 0.1111,
+      "precision": 0.0222,
+      "recall": 0.025,
+      "ndcg": 0.0256,
+      "category_hit": 0.8889,
+      "coverage": 0.55
+    },
+    {
+      "model": "hybrid_tuned",
+      "split": "holdout",
+      "segment": "new",
+      "customers": 8,
+      "hit": 0.125,
+      "precision": 0.025,
+      "recall": 0.0312,
+      "ndcg": 0.0308,
+      "category_hit": 0.875,
+      "coverage": 0.1833
+    },
+    {
+      "model": "hybrid_tuned",
+      "split": "holdout",
+      "segment": "returning",
+      "customers": 10,
+      "hit": 0.1,
+      "precision": 0.02,
+      "recall": 0.02,
+      "ndcg": 0.0214,
+      "category_hit": 0.9,
+      "coverage": 0.5
+    }
+  ],
+  "reason_mix": {
+    "BOUGHT_TOGETHER": 109,
+    "POPULAR_IN_SEGMENT": 101,
+    "SIMILAR": 90
+  }
+}

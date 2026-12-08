@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Next best products</title>
+<meta name="description" content="Pick an account and see the five products to offer it next, with the reason behind each one.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700;800&display=swap">
+<style>
+/* Hallmark · shape: app screen · genre: playful · theme: custom (warm and friendly: apricot paper, plum ink, sunflower, pink, mint)
+ * paper: #FFF3EA · accent: #6E3AA3 plum · display: Gabarito 800 · body: Gabarito 400
+ * nav: a light top bar with pill links · signature: each pick's reason said in a speech bubble, the way a rep would say it on the call · states: full, no matches, no orders yet, data not built, scripting off
+ * axes: apricot/Gabarito/plum · posture: work surface · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V5 · weakest: S, rounded and warm is a common register; the speech-bubble reasons and segment-coloured avatars tie it to this tool */
+/* Hallmark · waive 26b · no disabled attribute or aria-disabled in the markup · every control on this screen is always usable */
+
+:root{
+  --page:#FFF3EA; --surface:#FFFDFB; --surface-2:#FFF8F3; --line:#F3DCCD; --line-2:#E9C9B6;
+  --ink:#2E2140; --ink-2:#5B4B6B; --muted:#7F6F8A;
+  --plum:#6E3AA3; --plum-deep:#4E2478; --plum-soft:#F1E8FA; --on-plum:#FFF8F3;
+  --pink:#D9466F; --pink-soft:#FDE7EE;
+  --sun:#F2B200; --sun-soft:#FFF1C7; --on-sun:#3D2B00;
+  --mint:#2F9A72; --mint-soft:#DDF3EA;
+  --lilac:#F3EBFC; --lilac-line:#DCC8F3;
+  --focus:#6E3AA3;
+  --shadow:0 1px 2px #6E3AA314, 0 20px 40px -30px #6E3AA359;
+  --sig-cooc:var(--plum); --sig-content:var(--pink); --sig-pop:var(--sun); --sig-margin:var(--mint);
+  --av-ent:#6E3AA3; --av-mid:#D9466F; --av-smb:#A87700; --on-av:#FFF8F3;
+  --f:'Gabarito','Trebuchet MS','Segoe UI',system-ui,sans-serif;
+  --r-big:24px; --r-mid:16px; --r-pill:999px;
+  --dur-micro:120ms; --dur-short:240ms;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --page:#1D1626; --surface:#291F34; --surface-2:#30253D; --line:#3D3049; --line-2:#4C3D5A;
+    --ink:#F8EEF5; --ink-2:#D7C8DD; --muted:#AE9DBA;
+    --plum:#C9A3F2; --plum-deep:#E2CCFA; --plum-soft:#3A2A4E; --on-plum:#1D1626;
+    --pink:#FF8DAA; --pink-soft:#4A2533;
+    --sun:#FFCB4D; --sun-soft:#45391A; --on-sun:#FFE7A8;
+    --mint:#6FD3AC; --mint-soft:#1F3D33;
+    --lilac:#33264A; --lilac-line:#4B3A66;
+    --focus:#FFCB4D;
+    --shadow:0 1px 2px #00000040, 0 20px 40px -28px #000000B3;
+    --av-ent:#8E5BC4; --av-mid:#C23A62; --av-smb:#946A00; --on-av:#FFF8F3;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --page:#1D1626; --surface:#291F34; --surface-2:#30253D; --line:#3D3049; --line-2:#4C3D5A;
+  --ink:#F8EEF5; --ink-2:#D7C8DD; --muted:#AE9DBA;
+  --plum:#C9A3F2; --plum-deep:#E2CCFA; --plum-soft:#3A2A4E; --on-plum:#1D1626;
+  --pink:#FF8DAA; --pink-soft:#4A2533;
+  --sun:#FFCB4D; --sun-soft:#45391A; --on-sun:#FFE7A8;
+  --mint:#6FD3AC; --mint-soft:#1F3D33;
+  --lilac:#33264A; --lilac-line:#4B3A66;
+  --focus:#FFCB4D;
+  --shadow:0 1px 2px #00000040, 0 20px 40px -28px #000000B3;
+  --av-ent:#8E5BC4; --av-mid:#C23A62; --av-smb:#946A00; --on-av:#FFF8F3;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{overflow-x:clip}
+body{margin:0;background:var(--page);color:var(--ink);font:400 16px/1.55 var(--f);-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+::selection{background:var(--sun-soft);color:var(--ink)}
+.num{font-variant-numeric:tabular-nums}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+h1,h2,h3{margin:0;color:var(--ink);font-weight:800;text-wrap:balance;overflow-wrap:break-word;min-width:0;letter-spacing:-.01em}
+
+/* ---------- top bar ---------- */
+.bar{position:sticky;top:0;z-index:5;background:var(--surface);box-shadow:0 1px 0 var(--line)}
+.bar .in{max-width:1320px;margin-inline:auto;padding:0 clamp(16px,3vw,40px);min-height:64px;display:flex;align-items:center;gap:24px}
+.mark{display:inline-flex;align-items:center;gap:12px;color:var(--ink);text-decoration:none;font-weight:800;font-size:17px;border-radius:var(--r-mid)}
+.mark svg{width:32px;height:32px}
+.mark .sq{fill:var(--sun)}
+.mark .ln{stroke:var(--ink)}
+.links{display:flex;gap:4px;margin-left:auto}
+.links a{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:var(--r-pill);color:var(--ink-2);text-decoration:none;font-weight:500;transition:background-color var(--dur-micro),color var(--dur-micro)}
+.links a:hover{background:var(--surface-2);color:var(--ink)}
+.links a[aria-current="page"]{background:var(--plum);color:var(--on-plum);font-weight:700}
+
+/* ---------- page ---------- */
+.main{max-width:1320px;margin-inline:auto;padding:36px clamp(16px,3vw,40px) 72px}
+.intro{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 32px;margin-bottom:28px}
+.intro h1{font-size:clamp(28px,3vw,38px);line-height:1.1}
+.intro p{margin:8px 0 0;color:var(--ink-2);font-size:17px;max-width:54ch}
+.stamp{font-size:14px;color:var(--muted)}
+.work{display:grid;grid-template-columns:minmax(280px,360px) minmax(0,1fr);gap:24px;align-items:start}
+.surface{background:var(--surface);border-radius:var(--r-big);box-shadow:var(--shadow);min-width:0}
+
+/* ---------- account list ---------- */
+.accounts{position:sticky;top:88px;display:flex;flex-direction:column;max-height:calc(100vh - 112px);max-height:calc(100dvh - 112px)}
+.accounts .head{padding:24px 20px 16px;display:grid;gap:12px}
+.accounts h2{font-size:20px}
+.field{position:relative}
+.field svg{position:absolute;left:16px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.field input{width:100%;height:44px;border:2px solid var(--line);border-radius:var(--r-pill);background:var(--surface-2);padding:0 16px 0 44px;font-size:16px;transition:border-color var(--dur-micro)}
+.field input::placeholder{color:var(--muted)}
+.field input:hover{border-color:var(--line-2)}
+.field input:focus-visible{outline:none;border-color:var(--plum);background:var(--surface)}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{min-height:36px;padding:0 12px;border:2px solid var(--line);border-radius:var(--r-pill);background:transparent;font-size:15px;font-weight:500;color:var(--ink-2);cursor:pointer;white-space:nowrap;transition:background-color var(--dur-micro),color var(--dur-micro),border-color var(--dur-micro)}
+.seg button:hover{border-color:var(--line-2);color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--plum-soft);border-color:var(--plum);color:var(--plum-deep);font-weight:700}
+.seg button:active{transform:scale(.97)}
+.count{font-size:14px;color:var(--muted)}
+.list{list-style:none;margin:0;padding:0 8px 12px;overflow-y:auto;min-height:0}
+.acct{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:0 12px;width:100%;min-height:60px;padding:8px 12px;border:0;border-radius:var(--r-mid);background:transparent;text-align:left;cursor:pointer;transition:background-color var(--dur-micro)}
+.acct:hover{background:var(--surface-2)}
+.acct[aria-current="true"]{background:var(--plum-soft)}
+.acct[aria-current="true"] .an{color:var(--plum-deep);font-weight:700}
+.av{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:var(--on-av);font-weight:700;font-size:14px;background:var(--av-ent)}
+.av.mid{background:var(--av-mid)}
+.av.smb{background:var(--av-smb)}
+.acct .an{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acct .am{display:block;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acct .ao{font-size:14px;color:var(--muted);white-space:nowrap}
+.list .none{padding:24px 12px;color:var(--ink-2)}
+.list .none button{margin-top:12px}
+
+/* ---------- the brief ---------- */
+#brief{display:grid;gap:24px;min-width:0;scroll-margin-top:88px}
+#brief.fresh .who{animation:fresh var(--dur-short) ease-out}
+@keyframes fresh{from{opacity:.4;transform:translateY(8px)}to{opacity:1;transform:none}}
+.who{padding:28px 32px}
+.who .top{display:flex;align-items:center;gap:20px}
+.who .av{width:64px;height:64px;font-size:22px;flex:none}
+.who h2{font-size:clamp(28px,3.2vw,40px);line-height:1.08}
+.who .sub{color:var(--ink-2);margin-top:4px}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:24px 0 0;padding:20px 0 0;border-top:2px dashed var(--line)}
+.facts dt{font-size:14px;color:var(--muted)}
+.facts dd{margin:2px 0 0;font-weight:700;font-size:20px}
+
+.block{padding:28px 32px}
+.bhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin-bottom:20px}
+.bhead h3{font-size:24px}
+.bhead p{margin:4px 0 0;color:var(--muted)}
+.key{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.key li{display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 8px;border-radius:var(--r-pill);background:var(--surface-2);font-size:14px;color:var(--ink-2)}
+.key i{width:12px;height:12px;border-radius:50%;display:inline-block}
+
+/* picks */
+.picks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.pick{display:grid;grid-template-columns:48px minmax(0,1fr) minmax(180px,220px);gap:4px 20px;padding:20px 16px;border-radius:var(--r-mid);align-items:start;transition:background-color var(--dur-micro)}
+.pick:hover{background:var(--surface-2)}
+.rank{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--plum);color:var(--on-plum);font-weight:800;font-size:20px}
+.pname{font-weight:700;font-size:19px}
+.pmeta{font-size:15px;color:var(--muted)}
+.bubble{display:inline-block;margin:12px 0 0;padding:8px 16px;border-radius:var(--r-mid);border-top-left-radius:4px;background:var(--pink-soft);color:var(--ink)}
+.bubble.cooc{background:var(--plum-soft)}
+.bubble.pop{background:var(--sun-soft)}
+.bubble.margin{background:var(--mint-soft)}
+.why{display:grid;gap:8px;padding-top:8px}
+.pillbar{display:flex;height:14px;border-radius:var(--r-pill);background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.pillbar span{display:block;height:100%}
+.pillbar span + span{box-shadow:-2px 0 0 var(--surface)}
+.score{display:flex;align-items:baseline;justify-content:space-between;font-size:14px;color:var(--muted)}
+.score b{font-weight:800;font-size:20px;color:var(--ink)}
+.cold{margin:0 0 16px;padding:12px 20px;border-radius:var(--r-mid);background:var(--sun-soft);color:var(--on-sun)}
+
+.split{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(280px,1fr);gap:24px;align-items:start}
+
+/* history */
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-weight:500;font-size:14px;color:var(--muted);text-align:left;padding:0 12px 8px 0;white-space:nowrap}
+.tbl td{padding:12px 12px 12px 0;border-top:2px dashed var(--line);vertical-align:top}
+.tbl .r{text-align:right;padding-right:0}
+.tbl .sub{display:block;font-size:14px;color:var(--muted)}
+.empty{padding:24px;border-radius:var(--r-mid);background:var(--surface-2);color:var(--ink-2)}
+
+/* trust */
+.trust{padding:28px 28px 24px;background:var(--lilac);border:2px solid var(--lilac-line);box-shadow:none}
+.trust h3{font-size:22px}
+.trust p{margin:12px 0 0;color:var(--ink-2)}
+.trust b{color:var(--ink);font-weight:800}
+.cmp{display:grid;gap:12px;margin:20px 0 0;padding:0}
+.cmp div{display:grid;grid-template-columns:112px minmax(0,1fr) 44px;gap:12px;align-items:center}
+.cmp dt{font-size:15px}
+.cmp dd{margin:0}
+.cmp .t{height:12px;border-radius:var(--r-pill);background:var(--surface);overflow:hidden}
+.cmp .t span{display:block;height:100%;border-radius:var(--r-pill);background:var(--line-2)}
+.cmp .ours dt{font-weight:800}
+.cmp .ours .t span{background:var(--plum)}
+.cmp .v{font-weight:700;text-align:right}
+.trust small{display:block;margin-top:16px;font-size:14px;color:var(--muted)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 20px;border:2px solid var(--plum);border-radius:var(--r-pill);background:transparent;color:var(--plum-deep);font-weight:700;cursor:pointer;transition:background-color var(--dur-micro),color var(--dur-micro)}
+.btn:hover{background:var(--plum);color:var(--on-plum)}
+.btn:active{transform:scale(.97)}
+
+.fail{padding:32px;max-width:640px}
+.fail h2{font-size:24px}
+.fail code{background:var(--surface-2);padding:2px 8px;border-radius:8px}
+
+/* ---------- responsive ---------- */
+@media (max-width:1180px){ .split{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:1060px){
+  .pick{grid-template-columns:44px minmax(0,1fr)}
+  .why{grid-column:2;max-width:320px}
+}
+@media (max-width:960px){
+  .work{grid-template-columns:minmax(0,1fr)}
+  .accounts{position:static;max-height:none}
+  .list{max-height:44vh}
+  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  .links a.hide-sm{display:none}
+  .mark span{display:none}
+  .who,.block,.trust{padding:24px 20px}
+  .who .av{width:52px;height:52px;font-size:18px}
+  .pick{padding:16px 4px;gap:4px 12px}
+  .tbl .hide-sm{display:none}
+  .cmp div{grid-template-columns:96px minmax(0,1fr) 40px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+  </defs>
+</svg>
+
+<header class="bar">
+  <div class="in">
+    <a class="mark" href="index.html#overview" aria-label="Sales Intelligence dashboard home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect class="sq" x="1" y="1" width="30" height="30" rx="10"/><path class="ln" d="M10 22v-5M16 22V10M22 22v-8" stroke-width="3" stroke-linecap="round"/></svg>
+      <span>Sales Intelligence</span>
+    </a>
+    <nav class="links" aria-label="Dashboard pages">
+      <a class="hide-sm" href="index.html#overview">Overview</a>
+      <a class="hide-sm" href="index.html#accounts">Accounts</a>
+      <a class="hide-sm" href="index.html#operations">Operations</a>
+      <a href="recommendations.html" aria-current="page">Recommend</a>
+    </nav>
+  </div>
+</header>
+
+<main class="main">
+  <div class="intro">
+    <div>
+      <h1>Next best products</h1>
+      <p>Pick an account to see five products worth offering it next, and why each one made the list.</p>
+    </div>
+    <div class="stamp" id="stamp"></div>
+  </div>
+
+  <noscript>
+    <div class="surface fail">
+      <h2>This page needs JavaScript</h2>
+      <p>The recommendations are built in the browser from data inside this file. Turn on JavaScript to see them, or run <code>python -m ml.show_recommendations</code> for the same list in a terminal.</p>
+    </div>
+  </noscript>
+
+  <div class="surface fail" id="nodata" hidden>
+    <h2>No recommendation data in this page yet</h2>
+    <p>This is the page template. Build the real page with <code>python dashboard/build_recommendations.py</code> after running the recommender and the Parquet export.</p>
+  </div>
+
+  <div class="work" id="work" hidden>
+    <aside class="surface accounts" aria-labelledby="acct-h">
+      <div class="head">
+        <h2 id="acct-h">Accounts</h2>
+        <label class="field">
+          <span class="vh">Search accounts</span>
+          <svg aria-hidden="true"><use href="#i-search"/></svg>
+          <input id="q" type="search" name="account-search" autocomplete="off" placeholder="Search by name">
+        </label>
+        <div class="seg" role="group" aria-label="Segment" id="seg"></div>
+        <div class="count" id="count" aria-live="polite"></div>
+      </div>
+      <ul class="list" id="list"></ul>
+    </aside>
+
+    <div id="brief" aria-live="polite"></div>
+  </div>
+</main>
+
+<script>
+const D = {"customers":{"1001":["Meridian Group","Mid-Market","Latin America","Sarah Lin","Net 30"],"1002":["Cascade Industries","Enterprise","Europe","Tom Reyes","Net 60"],"1003":["Nova Retail","Mid-Market","Asia Pacific","Mei Chen","Net 15"],"1004":["Catalyst Industries","Mid-Market","Asia Pacific","David Park","Prepaid"],"1005":["Cascade Commerce","Mid-Market","Europe","Omar Khan","Net 30"],"1006":["Quantum Logistics","SMB","Middle East","Sarah Lin","Net 60"],"1007":["Vanguard Holdings","Mid-Market","North America","Tom Reyes","Net 15"],"1008":["Catalyst Distribution","SMB","Latin America","Mei Chen","Prepaid"],"1009":["Keystone Distribution","SMB","Europe","David Park","Net 30"],"1010":["Vertex Distribution","Enterprise","Latin America","Omar Khan","Net 60"],"1011":["Atlas Industries","Enterprise","North America","Sarah Lin","Net 15"],"1012":["Apex Commerce","Enterprise","Asia Pacific","Tom Reyes","Prepaid"],"1013":["Fusion Logistics","Mid-Market","Asia Pacific","Mei Chen","Net 30"],"1014":["Pinnacle Distribution","SMB","Asia Pacific","David Park","Net 60"],"1015":["Meridian Commerce","SMB","Middle East","Omar Khan","Net 15"],"1016":["Summit Commerce","Enterprise","Middle East","Sarah Lin","Prepaid"],"1017":["Cascade Group","Mid-Market","Latin America","Tom Reyes","Net 30"],"1018":["Zenith Logistics","SMB","Europe","Mei Chen","Net 60"],"1019":["Zenith Distribution","SMB","Europe","David Park","Net 15"],"1020":["Cascade Partners","Mid-Market","Middle East","Omar Khan","Prepaid"],"1021":["Momentum Holdings","Mid-Market","Europe","Sarah Lin","Net 30"],"1022":["Meridian Retail","SMB","Latin America","Tom Reyes","Net 60"],"1023":["Keystone Logistics","SMB","Middle East","Mei Chen","Net 15"],"1024":["Vertex Logistics","Enterprise","Middle East","David Park","Prepaid"],"1025":["Pinnacle Trading","SMB","Europe","Omar Khan","Net 30"],"1026":["Zenith Holdings","SMB","Asia Pacific","Sarah Lin","Net 60"],"1027":["Nova Partners","Mid-Market","North America","Tom Reyes","Net 15"],"1028":["Summit Partners","SMB","Europe","Mei Chen","Prepaid"],"1029":["Vertex Supply","Enterprise","North America","David Park","Net 30"],"1030":["Pinnacle Commerce","SMB","Europe","Omar Khan","Net 60"],"1031":["Apex Trading","SMB","North America","Sarah Lin","Net 15"],"1032":["Atlas Group","Mid-Market","Middle East","Tom Reyes","Prepaid"],"1033":["Meridian Supply","Enterprise","Latin America","Mei Chen","Net 30"],"1034":["Momentum Group","Mid-Market","Europe","David Park","Net 60"],"1035":["Evergreen Partners","Mid-Market","Europe","Omar Khan","Net 15"],"1036":["Vanguard Logistics","SMB","North America","Sarah Lin","Prepaid"],"1037":["Keystone Commerce","Mid-Market","Asia Pacific","Tom Reyes","Net 30"],"1038":["Summit Retail","Mid-Market","Middle East","Mei Chen","Net 60"],"1039":["Zenith Group","SMB","North America","David Park","Net 15"],"1040":["Beacon Group","Mid-Market","Middle East","Omar Khan","Prepaid"],"1041":["Apex Holdings","SMB","North America","Sarah Lin","Net 30"],"1042":["Fusion Group","Mid-Market","Middle East","Tom Reyes","Net 60"],"1043":["Catalyst Partners","SMB","Middle East","Mei Chen","Net 15"],"1044":["Horizon Supply","SMB","Europe","David Park","Prepaid"],"1045":["Evergreen Supply","Mid-Market","Asia Pacific","Omar Khan","Net 30"],"1046":["Meridian Partners","SMB","Asia Pacific","Sarah Lin","Net 60"],"1047":["Fusion Distribution","SMB","Latin America","Tom Reyes","Net 15"],"1048":["Orbit Holdings","Mid-Market","Middle East","Mei Chen","Prepaid"],"1049":["Apex Group","Mid-Market","North America","David Park","Net 30"],"1050":["Evergreen Group","Enterprise","Europe","Omar Khan","Net 60"],"1051":["Evergreen Distribution","Mid-Market","North America","Sarah Lin","Net 15"],"1052":["Quantum Distribution","Mid-Market","Europe","Tom Reyes","Prepaid"],"1053":["Summit Group","Enterprise","Europe","Mei Chen","Net 30"],"1054":["Horizon Logistics","Enterprise","Latin America","David Park","Net 60"],"1055":["Pioneer Partners","Enterprise","Latin America","Omar Khan","Net 15"],"1056":["Atlas Holdings","Enterprise","Europe","Sarah Lin","Prepaid"],"1057":["Keystone Partners","Enterprise","Asia Pacific","Tom Reyes","Net 30"],"1058":["Pioneer Holdings","Enterprise","North America","Mei Chen","Net 60"],"1059":["Quantum Supply","Mid-Market","Europe","David Park","Net 15"],"1060":["Cascade Retail","Mid-Market","Middle East","Omar Khan","Prepaid"]},"products":{"1":["Mens M003","Apparel","Mens","Initech",412.55],"2":["Womens M004","Apparel","Womens","Umbra",686.54],"3":["Kids M005","Apparel","Kids","Stark",260.92],"4":["Mens M021","Apparel","Mens","Acme",823.13],"5":["Womens M022","Apparel","Womens","Globex",203.17],"6":["Kids M023","Apparel","Kids","Initech",583.92],"7":["Mens M039","Apparel","Mens","Vanta",545.07],"8":["Womens M040","Apparel","Womens","Lumen",336.24],"9":["Kids M041","Apparel","Kids","Acme",226.92],"10":["Mens M057","Apparel","Mens","Soylent",378.83],"11":["Womens M058","Apparel","Womens","Hooli",593.31],"12":["Kids M059","Apparel","Kids","Vanta",659.47],"13":["Skincare M012","Beauty","Skincare","Globex",886.92],"14":["Makeup M013","Beauty","Makeup","Initech",351.41],"15":["Fragrance M014","Beauty","Fragrance","Umbra",158.95],"16":["Skincare M030","Beauty","Skincare","Lumen",237.5],"17":["Makeup M031","Beauty","Makeup","Acme",617.05],"18":["Fragrance M032","Beauty","Fragrance","Globex",679.53],"19":["Skincare M048","Beauty","Skincare","Hooli",345.48],"20":["Makeup M049","Beauty","Makeup","Vanta",234.4],"21":["Fragrance M050","Beauty","Fragrance","Lumen",505.22],"22":["Laptops M001","Electronics","Laptops","Acme",220.9],"23":["Audio M002","Electronics","Audio","Globex",648.68],"24":["Phones M018","Electronics","Phones","Hooli",624.02],"25":["Laptops M019","Electronics","Laptops","Vanta",694.96],"26":["Audio M020","Electronics","Audio","Lumen",727.47],"27":["Phones M036","Electronics","Phones","Wayne",568.39],"28":["Laptops M037","Electronics","Laptops","Soylent",191.04],"29":["Audio M038","Electronics","Audio","Hooli",858.85],"30":["Phones M054","Electronics","Phones","Umbra",655.17],"31":["Laptops M055","Electronics","Laptops","Stark",230.05],"32":["Audio M056","Electronics","Audio","Wayne",98.48],"33":["Kitchen M006","Home","Kitchen","Wayne",105.46],"34":["Furniture M007","Home","Furniture","Soylent",319.4],"35":["Decor M008","Home","Decor","Hooli",421.59],"36":["Kitchen M024","Home","Kitchen","Umbra",674.32],"37":["Furniture M025","Home","Furniture","Stark",394.16],"38":["Decor M026","Home","Decor","Wayne",897.63],"39":["Kitchen M042","Home","Kitchen","Globex",84.7],"40":["Furniture M043","Home","Furniture","Initech",880.52],"41":["Decor M044","Home","Decor","Umbra",598.88],"42":["Kitchen M060","Home","Kitchen","Lumen",184.56],"43":["Tools M015","Industrial","Tools","Stark",636.11],"44":["Safety M016","Industrial","Safety","Wayne",576.96],"45":["Fasteners M017","Industrial","Fasteners","Soylent",424.1],"46":["Tools M033","Industrial","Tools","Initech",274.75],"47":["Safety M034","Industrial","Safety","Umbra",654.05],"48":["Fasteners M035","Industrial","Fasteners","Stark",689.34],"49":["Tools M051","Industrial","Tools","Acme",641.44],"50":["Safety M052","Industrial","Safety","Globex",42.8],"51":["Fasteners M053","Industrial","Fasteners","Initech",261.45],"52":["Fitness M009","Sports","Fitness","Vanta",84.74],"53":["Outdoor M010","Sports","Outdoor","Lumen",798.62],"54":["Team M011","Sports","Team","Acme",76.56],"55":["Fitness M027","Sports","Fitness","Soylent",683.87],"56":["Outdoor M028","Sports","Outdoor","Hooli",156.58],"57":["Team M029","Sports","Team","Vanta",355.52],"58":["Fitness M045","Sports","Fitness","Stark",481.99],"59":["Outdoor M046","Sports","Outdoor","Wayne",837.09],"60":["Team M047","Sports","Team","Soylent",645.96]},"history":{"1027":[["2026-10-31",60,8,5167.68,"ORD00068"],["2026-10-31",5,10,1726.94,"ORD00068"]],"1043":[["2026-10-15",5,2,365.71,"ORD00022"],["2026-10-15",40,8,6339.74,"ORD00022"],["2026-10-06",27,9,5115.51,"ORD00013"],["2026-10-06",31,4,920.2,"ORD00013"]],"1057":[["2026-10-05",12,4,2505.99,"ORD00039"],["2026-10-05",49,8,5131.52,"ORD00039"],["2026-10-05",44,8,4615.68,"ORD00039"],["2026-10-05",38,6,5385.78,"ORD00039"]],"1047":[["2026-09-27",28,4,764.16,"ORD00056"],["2026-08-10",47,1,588.64,"ORD00076"]],"1050":[["2026-09-19",23,5,2919.06,"ORD00058"],["2026-09-19",26,3,2182.41,"ORD00058"],["2026-09-19",33,6,632.76,"ORD00058"],["2026-08-14",24,5,2652.09,"ORD00038"],["2026-08-14",19,8,2763.84,"ORD00038"],["2025-10-23",14,6,2108.46,"ORD00062"]],"1055":[["2026-09-15",2,2,1304.43,"ORD00023"],["2026-09-15",42,8,1476.48,"ORD00023"],["2025-04-21",26,5,3637.35,"ORD00047"],["2025-03-17",37,10,3547.44,"ORD00028"],["2025-03-17",11,4,2373.24,"ORD00028"],["2025-03-17",58,3,1229.07,"ORD00028"]],"1052":[["2026-09-12",21,6,2879.75,"ORD00001"],["2026-09-12",2,9,6178.86,"ORD00001"],["2025-03-26",47,3,1962.15,"ORD00019"],["2025-03-26",7,10,5178.16,"ORD00019"]],"1058":[["2026-09-12",11,9,4538.82,"ORD00037"],["2026-09-12",19,2,690.96,"ORD00037"],["2026-02-20",12,9,5935.23,"ORD00074"],["2026-02-20",24,7,3931.33,"ORD00074"],["2026-02-20",53,2,1597.24,"ORD00074"],["2025-03-23",49,9,5772.96,"ORD00007"],["2025-03-23",7,10,5450.7,"ORD00007"]],"1037":[["2026-09-10",3,3,704.48,"ORD00071"],["2026-09-10",54,3,229.68,"ORD00071"],["2026-01-13",34,3,958.2,"ORD00031"],["2026-01-13",36,5,3371.6,"ORD00031"],["2026-01-13",14,10,3514.1,"ORD00031"],["2025-05-21",19,7,2418.36,"ORD00025"],["2025-05-21",33,9,949.14,"ORD00025"]],"1044":[["2026-09-03",55,3,2051.61,"ORD00080"],["2025-04-23",22,5,1104.5,"ORD00054"],["2025-04-23",36,6,3439.03,"ORD00054"],["2025-04-23",29,3,2318.9,"ORD00054"],["2025-04-23",24,7,4368.14,"ORD00054"]],"1014":[["2026-08-21",48,6,3722.44,"ORD00046"]],"1017":[["2026-08-16",28,2,343.87,"ORD00055"],["2026-08-16",37,7,2759.12,"ORD00055"],["2026-08-16",55,1,683.87,"ORD00055"]],"1025":[["2026-08-04",13,6,5321.52,"ORD00024"],["2026-08-04",31,6,1173.25,"ORD00024"],["2026-01-18",17,4,2097.97,"ORD00012"],["2026-01-18",51,7,1555.63,"ORD00012"]],"1005":[["2026-07-18",7,7,3815.49,"ORD00029"],["2026-07-18",34,3,958.2,"ORD00029"],["2026-07-18",7,1,545.07,"ORD00029"],["2026-04-14",23,9,5838.12,"ORD00015"],["2026-04-14",4,6,4197.96,"ORD00015"],["2026-04-14",50,8,325.28,"ORD00015"],["2026-04-06",15,8,1208.02,"ORD00033"],["2026-04-06",27,8,4092.41,"ORD00033"]],"1029":[["2026-07-18",10,8,3030.64,"ORD00049"],["2026-07-18",42,2,313.75,"ORD00049"],["2026-07-18",40,7,5547.28,"ORD00049"],["2026-07-18",28,4,764.16,"ORD00049"],["2026-07-18",28,7,1270.42,"ORD00049"],["2025-02-13",45,4,1611.58,"ORD00021"]],"1034":[["2026-07-12",41,9,4850.93,"ORD00011"],["2026-07-12",13,9,7982.28,"ORD00011"],["2025-10-18",26,1,727.47,"ORD00035"]],"1013":[["2026-07-06",18,9,6115.77,"ORD00065"],["2026-07-06",54,3,229.68,"ORD00065"],["2026-07-06",22,4,883.6,"ORD00065"]],"1039":[["2026-07-03",12,1,560.55,"ORD00009"],["2026-07-03",17,5,2930.99,"ORD00009"],["2026-07-03",56,8,1252.64,"ORD00009"],["2026-07-03",55,3,1949.03,"ORD00009"]],"1046":[["2026-06-13",29,3,2576.55,"ORD00002"],["2026-05-06",25,4,2362.86,"ORD00032"],["2026-05-06",49,6,3848.64,"ORD00032"],["2026-05-06",60,9,5813.64,"ORD00032"],["2026-04-02",60,5,3068.31,"ORD00027"],["2026-04-02",33,3,268.92,"ORD00027"],["2026-04-02",2,5,3261.06,"ORD00027"]],"1054":[["2026-06-06",26,1,618.35,"ORD00053"],["2026-06-06",28,1,191.04,"ORD00053"],["2026-06-06",12,4,2637.88,"ORD00053"],["2026-03-24",9,7,1509.02,"ORD00003"],["2026-03-24",33,7,738.22,"ORD00003"],["2026-03-24",23,5,2919.06,"ORD00003"],["2026-03-24",20,5,1054.8,"ORD00003"]],"1030":[["2026-05-26",33,5,527.3,"ORD00045"],["2026-05-26",37,8,2995.62,"ORD00045"],["2026-05-26",49,2,1282.88,"ORD00045"],["2026-05-26",11,9,5339.79,"ORD00045"],["2025-07-28",59,4,3348.36,"ORD00041"],["2025-07-28",54,7,509.12,"ORD00041"]],"1012":[["2026-05-24",55,9,5231.61,"ORD00018"],["2026-05-24",23,4,2464.98,"ORD00018"],["2026-05-24",20,3,597.72,"ORD00018"],["2026-05-24",54,7,482.33,"ORD00018"]],"1059":[["2026-04-29",39,6,482.79,"ORD00006"],["2026-04-29",39,7,503.96,"ORD00006"],["2026-04-29",32,7,654.89,"ORD00006"],["2025-02-26",15,6,858.33,"ORD00034"]],"1010":[["2026-04-11",20,1,234.4,"ORD00079"],["2026-04-11",57,6,2026.46,"ORD00079"]],"1007":[["2026-02-28",45,8,3392.8,"ORD00067"],["2026-02-28",14,8,2530.15,"ORD00067"],["2026-02-28",48,9,5273.45,"ORD00067"],["2025-03-23",37,4,1576.64,"ORD00020"],["2025-03-23",12,8,5011.97,"ORD00020"],["2025-03-23",53,7,5310.82,"ORD00020"]],"1016":[["2026-02-20",39,1,84.7,"ORD00040"],["2026-02-20",58,10,4337.91,"ORD00040"],["2025-11-05",28,9,1633.39,"ORD00008"],["2025-11-05",30,4,2489.65,"ORD00008"],["2025-11-05",4,7,5761.91,"ORD00008"],["2025-11-05",28,4,687.74,"ORD00008"],["2025-11-05",11,10,5933.1,"ORD00008"],["2025-11-05",47,3,1864.04,"ORD00008"],["2025-10-13",25,3,2084.88,"ORD00061"],["2025-10-13",1,2,742.59,"ORD00061"],["2025-06-13",21,5,2526.1,"ORD00044"],["2025-05-25",27,6,3410.34,"ORD00043"]],"1033":[["2026-02-12",12,1,593.52,"ORD00016"],["2026-02-12",46,6,1648.5,"ORD00016"]],"1004":[["2026-02-10",27,8,4092.41,"ORD00004"],["2025-04-02",16,3,676.88,"ORD00069"],["2025-04-02",13,10,8425.74,"ORD00069"],["2025-04-02",56,4,563.69,"ORD00069"],["2025-04-02",8,10,3362.4,"ORD00069"]],"1049":[["2026-01-15",38,4,3051.94,"ORD00042"],["2026-01-15",23,1,648.68,"ORD00042"],["2026-01-15",49,2,1090.45,"ORD00042"]],"1035":[["2025-12-29",29,7,5110.16,"ORD00060"],["2025-12-29",26,2,1236.7,"ORD00060"],["2025-12-29",18,4,2310.4,"ORD00060"],["2025-12-13",26,3,2182.41,"ORD00014"],["2025-04-06",15,4,540.43,"ORD00036"],["2025-04-06",30,10,6551.7,"ORD00036"],["2025-04-06",59,3,2260.14,"ORD00036"]],"1040":[["2025-12-28",31,7,1610.35,"ORD00010"],["2025-12-28",26,7,4583.06,"ORD00010"]],"1024":[["2025-12-14",16,2,475.0,"ORD00050"]],"1048":[["2025-12-12",38,8,6821.99,"ORD00073"],["2025-12-12",18,3,2038.59,"ORD00073"],["2025-07-10",60,4,2583.84,"ORD00026"],["2025-07-10",46,8,1868.3,"ORD00026"]],"1056":[["2025-12-06",21,10,5052.2,"ORD00017"],["2025-12-06",8,9,3026.16,"ORD00017"],["2025-12-06",27,7,3978.73,"ORD00017"]],"1009":[["2025-12-02",22,5,994.05,"ORD00052"],["2025-12-02",20,6,1265.76,"ORD00052"]],"1036":[["2025-11-29",59,2,1674.18,"ORD00059"],["2025-11-29",33,6,632.76,"ORD00059"],["2025-11-29",27,10,5683.9,"ORD00059"],["2025-11-29",44,4,2077.06,"ORD00059"]],"1060":[["2025-10-08",23,9,5838.12,"ORD00063"],["2025-10-08",43,7,4230.13,"ORD00063"],["2025-02-07",60,9,5813.64,"ORD00070"],["2025-02-07",43,4,2544.44,"ORD00070"],["2025-02-07",5,7,1422.19,"ORD00070"],["2025-02-07",6,9,5255.28,"ORD00070"],["2025-02-07",60,6,3488.18,"ORD00070"]],"1021":[["2025-09-12",33,8,843.68,"ORD00075"],["2025-09-12",39,1,80.47,"ORD00075"],["2025-09-12",48,5,3102.03,"ORD00075"],["2025-04-12",34,2,638.8,"ORD00005"],["2025-04-12",41,5,2994.4,"ORD00005"],["2025-04-12",2,6,4119.24,"ORD00005"],["2025-04-12",34,1,287.46,"ORD00005"]],"1038":[["2025-09-03",50,3,128.4,"ORD00066"],["2025-09-03",45,6,2162.91,"ORD00066"],["2025-09-03",39,6,431.97,"ORD00066"]],"1018":[["2025-07-17",60,9,4941.59,"ORD00072"],["2025-07-17",58,4,1927.96,"ORD00072"]],"1008":[["2025-07-15",55,7,4787.09,"ORD00057"],["2025-07-15",19,3,984.62,"ORD00057"],["2025-07-15",55,1,683.87,"ORD00057"]],"1020":[["2025-06-13",27,2,966.26,"ORD00077"],["2025-06-13",26,8,5819.76,"ORD00077"],["2025-06-13",46,7,1827.09,"ORD00077"],["2025-06-13",30,2,1310.34,"ORD00077"]],"1003":[["2025-05-21",50,8,325.28,"ORD00051"],["2025-05-21",37,7,2621.16,"ORD00051"],["2025-05-21",30,2,1310.34,"ORD00051"]],"1015":[["2025-05-05",21,2,858.87,"ORD00030"],["2025-05-05",32,2,167.42,"ORD00030"],["2025-05-05",24,8,4992.16,"ORD00030"],["2025-05-05",33,10,1054.6,"ORD00030"]],"1045":[["2025-05-01",51,1,222.23,"ORD00078"]],"1026":[["2025-02-22",20,7,1640.8,"ORD00048"],["2025-02-22",36,9,5158.55,"ORD00048"]],"1019":[["2025-02-13",28,4,687.74,"ORD00064"]]},"recs":{"1001":[{"p":26,"score":0.2758,"s":[0.0,0.0,1.0,0.5167],"code":"POPULAR_IN_SEGMENT","why":"Popular with Mid-Market accounts"},{"p":39,"score":0.2227,"s":[0.0,0.0,0.722,0.845],"code":"POPULAR_IN_SEGMENT","why":"Popular with Mid-Market accounts"},{"p":60,"score":0.2191,"s":[0.0,0.0,0.7444,0.66],"code":"POPULAR_IN_SEGMENT","why":"Popular with Mid-Market accounts"},{"p":27,"score":0.2166,"s":[0.0,0.0,0.7892,0.385],"code":"POPULAR_IN_SEGMENT","why":"Popular with Mid-Market accounts"},{"p":23,"score":0.2114,"s":[0.0,0.0,0.7668,0.3939],"code":"POPULAR_IN_SEGMENT","why":"Popular with Mid-Market accounts"}],"1002":[{"p":12,"score":0.2727,"s":[0.0,0.0,1.0,0.4537],"code":"POPULAR_IN_SEGMENT","why":"Popular with Enterprise accounts"},{"p":20,"score":0.2318,"s":[0.0,0.0,0.7615,0.8295],"code":"POPULAR_IN_SEGMENT","why":"Popular with Enterprise accounts"},{"p":26,"score":0.2277,"s":[0.0,0.0,0.8073,0.5167],"code":"POPULAR_IN_SEGMENT","why":"Popular with Enterprise accounts"},{"p":28,"score":0.2193,"s":[0.0,0.0,0.7844,0.4642],"code":"POPULAR_IN_SEGMENT","why":"Popular with Enterprise accounts"},{"p":11,"score":0.2186,"s":[0.0,0.0,0.7385,0.6797],"code":"POPULAR_IN_SEGMENT","why":"Popular with Enterprise accounts"}],"1003":[{"p":27,"score":0.7796,"s":[0.7826,0.8333,0.7892,0.385],"code":"BOUGHT_TOGETHER","why":"Customers who bought Phones M054 also bought this"},{"p":26,"score":0.713,"s":[0.718,0.5,1.0,0.5167],"code":"BOUGHT_TOGETHER","why":"Customers who bought Phones M054 also bought this"},{"p":39,"score":0.7056,"s":[0.7071,0.6667,0.722,0.845],"code":"BOUGHT_TOGETHER","why":"Customers who bought Safety M052 also bought this"},{"p":34,"score":0.6346,"s":[0.4376,0.8333,0.6996,0.6944],"code":"SIMILAR","why":"Same subcategory Furniture as Furniture M025"},{"p":15,"score":0.6279,"s":[0.8165,0.3333,0.6996,0.5277],"code":"BOUGHT_TOGETHER","why":"Customers who bought Safety M052 also bought this"}],"1004":[{"p":26,"score":0.4865,"s":[0.1859,0.4545,1.0,0.5167],"code":"POPULAR_IN_SEGMENT","why":"Popular with Mid-Market accounts"},{"p":21,"score":0.4564,"s":[0.3765,0.7273,0.3004,0.25],"code":"SIMILAR","why":"Same brand Lumen as Skincare M030"},{"p":30,"score":0.4127,"s":[0.1945,0.4545,0.722,0.3611],"code":"POPULAR_IN_SEGMENT","why":"Popular with Mid-Market accounts"},{"p":19,"score":0.412,"s":[0.0,1.0,0.3004,0.7375],"code":"SIMILAR","why":"Same subcategory Skincare as Skincare M012"},{"p":15,"score":0.4098,"s":[0.1123,0.5455,0.6996,0.5277],"code":"POPULAR_IN_SEGMENT","why":"Popular with Mid-Market accounts"}],"1005":[{"p":30,"score":0.6572,"s":[0.5329,0.8182,0.722,0.3611],"code":"SIMILAR","why":"Same subcategory Phones as Phones M036"},{"p":39,"score":0.643,"s":[0.5735,0.6364,0.722,0.845],"code":"BOUGHT_TOGETHER","why":"Customers who bought Mens M021 also bought this"},{"p":26,"score":0.6031,"s":[0.2727,0.7273,1.0,0.5167],"code":"POPULAR_IN_SEGMENT","why":"Popular with Mid-Market accounts"},{"p":1,"score":0.4675,"s":[0.4418,0.9091,0.0224,0.25],"code":"SIMILAR","why":"Same subcategory Mens as Mens M039"},{"p":5,"score":0.4659,"s":[0.1848,0.8182,0.4888,0.4869],"code":"SIMILAR","why":"Same brand Globex as Safety M052"}],"1006":[{"p":33,"score":0.2579,"s":[0.0,0.0,1.0,0.1573],"code":"POPULAR_IN_SEGMENT","why":"Popular with SMB accounts"},{"p":55,"score":0.1987,"s":[0.0,0.0,0.7281,0.3333],"code":"POPULAR_IN_SEGMENT","why":"Popular with SMB accounts"},{"p":20,"score":0.172,"s":[0.0,0.0,0.5219,0.8295],"code":"POPULAR_IN_SEGMENT","why":"Popular with SMB accounts"},{"p":60,"score":0.1635,"s":[0.0,0.0,0.5219,0.66],"code":"POPULAR_IN_SEGMENT","why":"Popular with SMB accounts"},{"p":49,"score":0.1615,"s":[0.0,0.0,0.5219,0.6204],"code":"POPULAR_IN_SEGMENT","why":"Popular with SMB accounts"}],"1007":[{"p":49,"score":0.5115,"s":[0.4161,0.7778,0.3229,0.6204],"code":"SIMILAR","why":"Same category Industrial as Fasteners M035"},{"p":26,"score":0.5114,"s":[0.2557,0.4444,1.0,0.5167],"code":"POPULAR_IN_SEGMENT","why":"Popular with Mid-Market accounts"},{"p":34,"score":0.5022,"s":[0.3147,0.5556,0.6996,0.6944],"code":"POPULAR_IN_SEGMENT","why":"Popular with Mid-Market accounts"},{"p":19,"score":0.493,"s":[0.5358,0.5556,0.3004,0.7375],"code":"BOUGHT_TOGETHER","why":"Customers who bought Makeup M013 also bought this"},{"p":7,"score":0.4567,"s":[0.304,0.6667,0.4888,0.2589],"code":"SIMILAR","why":"Same brand Vanta as Kids M059"}],"1008":[{"p":24,"score":0.6719,"s":[1.0,0.4,0.5,0.537],"code":"BOUGHT_TOGETHER","why":"Customers who bought Skincare M048 also bought this"},{"p":14,"score":0.5625,"s":[0.7979,0.6,0.0658,0.9374],"code":"BOUGHT_TOGETHER","why":"Customers who bought Skincare M048 also bought this"},{"p":36,"score":0.5031,"s":[0.7558,0.2,0.4781,0.425],"code":"BOUGHT_TOGETHER","why":"Customers who bought Skincare M048 also bought this"},{"p":17,"score":0.4994,"s":[0.437,0.6,0.4561,0.6111],"code":"SIMILAR","why":"Same category Beauty as Skincare M048"},{"p":54,"score":0.4715,"s":[0.6545,0.4,0.2939,0.3247],"code":"BOUGHT_TOGETHER","why":"Customers who bought Skincare M048 also bought this"}],"1009":[{"p":54,"score":0.5861,"s":[0.866,0.5,0.2939,0.3247],"code":"BOUGHT_TOGETHER","why":"Customers who bought Laptops M001 also bought this"},{"p":28,"score":0.5826,"s":[0.3086,1.0,0.5439,0.4642],"code":"SIMILAR","why":"Same subcategory Laptops as Laptops M001"},{"p":36,"score":0.5408,"s":[1.0,0.0,0.4781,0.425],"code":"BOUGHT_TOGETHER","why":"Customers who bought Laptops M001 also bought this"},{"p":55,"score":0.5085,"s":[0.7746,0.0,0.7281,0.3333],"code":"BOUGHT_TOGETHER","why":"Customers who bought Laptops M001 also bought this"},{"p":9,"score":0.4829,"s":[0.756,0.5,0.0219,0.5],"code":"BOUGHT_TOGETHER","why":"Customers who bought Makeup M049 also bought this"}],"1010":[{"p":54,"score":0.5931,"s":[0.5,1.0,0.3073,0.3247],"code":"SIMILAR","why":"Same subcategory Team as Team M029"},{"p":12,"score":0.556,"s":[0.4082,0.4,1.0,0.4537],"code":"POPULAR_IN_SEGMENT","why":"Popular with Enterprise accounts"},{"p":9,"score":0.5446,"s":[1.0,0.2,0.2385,0.5],"code":"BOUGHT_TOGETHER","why":"Customers who bought Makeup M049 also bought this"},{"p":23,"score":0.5424,"s":[0.8165,0.0,0.7844,0.3939],"code":"BOUGHT_TOGETHER","why":"Customers who bought Makeup M049 also bought this"},{"p":28,"score":0.4426,"s":[0.4082,0.2,0.7844,0.4642],"code":"POPULAR_IN_SEGMENT","why":"Popular with Enterprise accounts"}],"1011":[{"p":12,"score":0.2727,"s":[0.0,0.0,1.0,0.4537],"code":"POPULAR_IN_SEGMENT","why":"Popular with Enterprise accounts"},{"p":20,"score":0.2318,"s":[0.0,0.0,0.7615,0.8295],"code":"POPULAR_IN_SEGMENT","why":"Popular with Enterprise accounts"},{"p":26,"score":0.2277,"s":[0.0,0.0,0.8073,0.5167],"code":"POPULAR_IN_SEGMENT","why":"Popular with Enterprise accounts"},{"p":28,"score":0.2193,"s":[0.0,0.0,0.7844,0.4642],"code":"POPULAR_IN_SEGMENT","why":"Popular with Enterprise accounts"},{"p":11,"score":0.2186,"s":[0.0,0.0,0.7385,0.6797],"code":"POPULAR_IN_SEGMENT","why":"Popular with Enterprise accounts"}],"1012":[{"p":26,"score":0.651,"s":[0.5583,0.6667,0.8073,0.5167],"code":"BOUGHT_TOGETHER","why":"Customers who bought Audio M002 also bought this"},{"p":28,"score":0.6346,"s":[0.6217,0.5556,0.7844,0.4642],"code":"BOUGHT_TOGETHER","why":"Customers who bought Makeup M049 also bought this"},{"p":12,"score":0.6214,"s":[0.6217,0.3333,1.0,0.4537],"code":"POPULAR_IN_SEGMENT","why":"Popular with Enterprise accounts"},{"p":33,"score":0.6024,"s":[0.9356,0.2222,0.6147,0.1573],"code":"BOUGHT_TOGETHER","why":"Customers who bought Team M011 also bought this"},{"p":9,"score":0.5846,"s":[1.0,0.3333,0.2385,0.5],"code":"BOUGHT_TOGETHER","why":"Customers who bought Makeup M049 also bought this"}],"1013":[{"p":15,"score":0.7013,"s":[0.5,1.0,0.6996,0.5277],"code":"SIMILAR","why":"Same subcategory Fragrance as Fragrance M032"},{"p":29,"score":0.6282,"s":[1.0,0.5,0.278,0.1731],"code":"BOUGHT_TOGETHER","why":"Customers who bought Fragrance M032 also bought this"},{"p":60,"score":0.624,"s":[0.3873,0.8333,0.7444,0.66],"code":"SIMILAR","why":"Same subcategory Team as Team M011"},{"p":59,"score":0.6233,"s":[0.933,0.5,0.278,0.6111],"code":"BOUGHT_TOGETHER","why":"Customers who bought Fragrance M032 also bought this"},{"p":20,"score":0.5586,"s":[0.7227,0.6667,0.1121,0.8295],"code":"BOUGHT_TOGETHER","why":"Customers who bought Laptops M001 also bought this"}],"1014":[{"p":45,"score":0.6833,"s":[0.8165,1.0,0.0658,0.8055],"code":"BOUGHT_TOGETHER","why":"Customers who bought Fasteners M035 also bought this"},{"p":53,"score":0.5012,"s":[1.0,0.25,0.0439,0.3055],"code":"BOUGHT_TOGETHER","why":"Customers who bought Fasteners M035 also bought this"},{"p":2,"score":0.4648,"s":[0.7071,0.25,0.2939,0.6704],"code":"BOUGHT_TOGETHER","why":"Customers who bought Fasteners M035 also bought this"},{"p":33,"score":0.4579,"s":[0.5,0.0,1.0,0.1573],"code":"POPULAR_IN_SEGMENT","why":"Popular with SMB accounts"},{"p":41,"score":0.4431,"s":[1.0,0.0,0.0439,0.6429],"code":"BOUGHT_TOGETHER","why":"Customers who bought Fasteners M035 also bought this"}],"1015":[{"p":27,"score":0.6745,"s":[0.5345,1.0,0.5658,0.385],"code":"SIMILAR","why":"Same subcategory Phones as Phones M018"},{"p":19,"score":0.6171,"s":[0.8918,0.5,0.2939,0.7375],"code":"BOUGHT_TOGETHER","why":"Customers who bought Phones M018 also bought this"},{"p":39,"score":0.5703,"s":[0.8153,0.6,0.0877,0.845],"code":"BOUGHT_TOGETHER","why":"Customers who bought Audio M056 also bought this"},{"p":29,"score":0.5441,"s":[0.5149,0.7,0.4781,0.1731],"code":"SIMILAR","why":"Same subcategory Audio as Audio M056"},{"p":28,"score":0.4848,"s":[0.3641,0.6,0.5439,0.4642],"code":"SIMILAR","why":"Same category Electronics as Audio M056"}],"1016":[{"p":26,"score":0.5252,"s":[0.2021,0.7222,0.8073,0.5167],"code":"SIMILAR","why":"Same category Electronics as Laptops M019"},{"p":24,"score":0.4949,"s":[0.0934,1.0,0.5229,0.537],"code":"SIMILAR","why":"Same subcategory Phones as Phones M036"},{"p":12,"score":0.4837,"s":[0.0692,0.6111,1.0,0.4537],"code":"POPULAR_IN_SEGMENT","why":"Popular with Enterprise accounts"},{"p":23,"score":0.478,"s":[0.1138,0.7222,0.7844,0.3939],"code":"SIMILAR","why":"Same category Electronics as Laptops M019"},{"p":2,"score":0.4692,"s":[0.3139,0.7778,0.3073,0.6704],"code":"SIMILAR","why":"Same subcategory Womens as Womens M058"}],"1017":[{"p":26,"score":0.603,"s":[0.4964,0.4286,1.0,0.5167],"code":"POPULAR_IN_SEGMENT","why":"Popular with Mid-Market accounts"},{"p":45,"score":0.5944,"s":[0.7583,0.4286,0.4888,0.8055],"code":"BOUGHT_TOGETHER","why":"Customers who bought Furniture M025 also bought this"},{"p":30,"score":0.5898,"s":[0.6567,0.4286,0.722,0.3611],"code":"BOUGHT_TOGETHER","why":"Customers who bought Furniture M025 also bought this"},{"p":58,"score":0.5883,"s":[0.7583,0.8571,0.0673,0.2206],"code":"BOUGHT_TOGETHER","why":"Customers who bought Furniture M025 also bought this"},{"p":23,"score":0.5544,"s":[0.5362,0.4286,0.7668,0.3939],"code":"BOUGHT_TOGETHER","why":"Customers who bought Fitness M027 also bought this"}],"1018":[{"p":25,"score":0.55,"s":[1.0,0.125,0.25,0.9999],"code":"BOUGHT_TOGETHER","why":"Customers who bought Fitness M045 also bought this"},{"p":55,"score":0.4987,"s":[0.0,1.0,0.7281,0.3333],"code":"SIMILAR","why":"Same subcategory Fitness as Fitness M045"},{"p":11,"score":0.4637,"s":[0.7969,0.125,0.2939,0.6797],"code":"BOUGHT_TOGETHER","why":"Customers who bought Fitness M045 also bought this"},{"p":2,"score":0.4273,"s":[0.7071,0.125,0.2939,0.6704],"code":"BOUGHT_TOGETHER","why":"Customers who bought Fitness M045 also bought this"},{"p":5,"score":0.3774,"s":[0.7128,0.0,0.2719,0.4869],"code":"BOUGHT_TOGETHER","why":"Customers who bought Team M047 also bought this"}],"1019":[{"p":25,"score":0.5974,"s":[0.6124,0.8,0.25,0.9999],"code":"BOUGHT_TOGETHER","why":"Customers who bought Laptops M037 also bought this"},{"p":47,"score":0.4858,"s":[1.0,0.0,0.2719,0.3572],"code":"BOUGHT_TOGETHER","why":"Customers who bought Laptops M037 also bought this"},{"p":31,"score":0.4504,"s":[0.0,1.0,0.4781,0.6176],"code":"SIMILAR","why":"Same subcategory Laptops as Laptops M037"},{"p":33,"score":0.4403,"s":[0.3062,0.2,1.0,0.1573],"code":"POPULAR_IN_SEGMENT","why":"Popular with SMB accounts"},{"p":22,"score":0.4401,"s":[0.0,1.0,0.4781,0.4107],"code":"SIMILAR","why":"Same subcategory Laptops as Laptops M037"}],"1020":[{"p":23,"score":0.6614,"s":[0.4431,0.9091,0.7668,0.3939],"code":"SIMILAR","why":"Same subcategory Audio as Audio M020"},{"p":18,"score":0.5559,"s":[0.8043,0.1818,0.6996,0.0937],"code":"BOUGHT_TOGETHER","why":"Customers who bought Tools M033 also bought this"},{"p":29,"score":0.545,"s":[0.4852,0.9091,0.278,0.1731],"code":"SIMILAR","why":"Same subcategory Audio as Audio M020"},{"p":15,"score":0.5335,"s":[0.6941,0.1818,0.6996,0.5277],"code":"BOUGHT_TOGETHER","why":"Customers who bought Phones M054 also bought this"},{"p":25,"score":0.5171,"s":[0.5943,0.7273,0.0448,0.9999],"code":"BOUGHT_TOGETHER","why":"Customers who bought Phones M054 also bought this"}],"1021":[{"p":37,"score":0.5794,"s":[0.3608,0.75,0.7444,0.4792],"code":"SIMILAR","why":"Same subcategory Furniture as Furniture M007"},{"p":36,"score":0.512,"s":[0.303,1.0,0.278,0.425],"code":"SIMILAR","why":"Same subcategory Kitchen as Kitchen M006"},{"p":26,"score":0.4765,"s":[0.4079,0.125,1.0,0.5167],"code":"POPULAR_IN_SEGMENT","why":"Popular with Mid-Market accounts"},{"p":50,"score":0.4546,"s":[0.3507,0.375,0.6996,0.5394],"code":"POPULAR_IN_SEGMENT","why":"Popular with Mid-Market accounts"},{"p":15,"score":0.4353,"s":[0.3507,0.3125,0.6996,0.5277],"code":"POPULAR_IN_SEGMENT","why":"Popular with Mid-Market accounts"}],"1022":[{"p":33,"score":0.2579,"s":[0.0,0.0,1.0,0.1573],"code":"POPULAR_IN_SEGMENT","why":"Popular with SMB accounts"},{"p":55,"score":0.1987,"s":[0.0,0.0,0.7281,0.3333],"code":"POPULAR_IN_SEGMENT","why":"Popular with SMB accounts"},{"p":20,"score":0.172,"s":[0.0,0.0,0.5219,0.8295],"code":"POPULAR_IN_SEGMENT","why":"Popular with SMB accounts"},{"p":60,"score":0.1635,"s":[0.0,0.0,0.5219,0.66],"code":"POPULAR_IN_SEGMENT","why":"Popular with SMB accounts"},{"p":49,"score":0.1615,"s":[0.0,0.0,0.5219,0.6204],"code":"POPULAR_IN_SEGMENT","why":"Popular with SMB accounts"}],"1023":[{"p":33,"score":0.2579,"s":[0.0,0.0,1.0,0.1573],"code":"POPULAR_IN_SEGMENT","why":"Popular with SMB accounts"},{"p":55,"score":0.1987,"s":[0.0,0.0,0.7281,0.3333],"code":"POPULAR_IN_SEGMENT","why":"Popular with SMB accounts"},{"p":20,"score":0.172,"s":[0.0,0.0,0.5219,0.8295],"code":"POPULAR_IN_SEGMENT","why":"Popular with SMB accounts"},{"p":60,"score":0.1635,"s":[0.0,0.0,0.5219,0.66],"code":"POPULAR_IN_SEGMENT","why":"Popular with SMB accounts"},{"p":49,"score":0.1615,"s":[0.0,0.0,0.5219,0.6204],"code":"POPULAR_IN_SEGMENT","why":"Popular with SMB accounts"}],"1024":[{"p":13,"score":0.6778,"s":[0.8165,1.0,0.0688,0.68],"code":"BOUGHT_TOGETHER","why":"Customers who bought Skincare M030 also bought this"},{"p":8,"score":0.5904,"s":[1.0,0.25,0.2615,1.0],"code":"BOUGHT_TOGETHER","why":"Customers who bought Skincare M030 also bought this"},{"p":56,"score":0.5073,"s":[1.0,0.25,0.0459,0.4167],"code":"BOUGHT_TOGETHER","why":"Customers who bought Skincare M030 also bought this"},{"p":19,"score":0.4676,"s":[0.0,1.0,0.5229,0.7375],"code":"SIMILAR","why":"Same subcategory Skincare as Skincare M030"},{"p":20,"score":0.4568,"s":[0.0,0.75,0.7615,0.8295],"code":"SIMILAR","why":"Same category Beauty as Skincare M030"}],"1025":[{"p":20,"score":0.472,"s":[0.0,1.0,0.5219,0.8295],"code":"SIMILAR","why":"Same subcategory Makeup as Makeup M031"},{"p":16,"score":0.4425,"s":[0.3101,1.0,0.0439,0.15],"code":"SIMILAR","why":"Same subcategory Skincare as Skincare M012"},{"p":56,"score":0.4343,"s":[0.6899,0.25,0.25,0.4167],"code":"BOUGHT_TOGETHER","why":"Customers who bought Makeup M031 also bought this"},{"p":27,"score":0.4058,"s":[0.3315,0.375,0.5658,0.385],"code":"POPULAR_IN_SEGMENT","why":"Popular with SMB accounts"},{"p":22,"score":0.4026,"s":[0.0,0.875,0.4781,0.4107],"code":"SIMILAR","why":"Same subcategory Laptops as Laptops M055"}],"1026":[{"p":33,"score":0.8028,"s":[0.6124,1.0,1.0,0.1573],"code":"SIMILAR","why":"Same subcategory Kitchen as Kitchen M024"},{"p":22,"score":0.6001,"s":[1.0,0.2,0.4781,0.4107],"code":"BOUGHT_TOGETHER","why":"Customers who bought Kitchen M024 also bought this"},{"p":55,"score":0.5685,"s":[0.7746,0.2,0.7281,0.3333],"code":"BOUGHT_TOGETHER","why":"Customers who bought Kitchen M024 also bought this"},{"p":14,"score":0.5287,"s":[0.5635,0.8,0.0658,0.9374],"code":"SIMILAR","why":"Same subcategory Makeup as Makeup M049"},{"p":54,"score":0.4961,"s":[0.866,0.2,0.2939,0.3247],"code":"BOUGHT_TOGETHER","why":"Customers who bought Kitchen M024 also bought this"}],"1027":[{"p":6,"score":0.6283,"s":[1.0,0.4,0.2332,0.9999],"code":"BOUGHT_TOGETHER","why":"Customers who bought Womens M022 also bought this"},{"p":2,"score":0.5486,"s":[0.2182,1.0,0.5112,0.6704],"code":"SIMILAR","why":"Same subcategory Womens as Womens M022"},{"p":23,"score":0.4947,"s":[0.4082,0.4,0.7668,0.3939],"code":"POPULAR_IN_SEGMENT","why":"Popular with Mid-Market accounts"},{"p":43,"score":0.4924,"s":[1.0,0.0,0.2332,0.6818],"code":"BOUGHT_TOGETHER","why":"Customers who bought Womens M022 also bought this"},{"p":54,"score":0.444,"s":[0.0,1.0,0.5112,0.3247],"code":"SIMILAR","why":"Same subcategory Team as Team M047"}],"1028":[{"p":33,"score":0.2579,"s":[0.0,0.0,1.0,0.1573],"code":"POPULAR_IN_SEGMENT","why":"Popular with SMB accounts"},{"p":55,"score":0.1987,"s":[0.0,0.0,0.7281,0.3333],"code":"POPULAR_IN_SEGMENT","why":"Popular with SMB accounts"},{"p":20,"score":0.172,"s":[0.0,0.0,0.5219,0.8295],"code":"POPULAR_IN_SEGMENT","why":"Popular with SMB accounts"},{"p":60,"score":0.1635,"s":[0.0,0.0,0.5219,0.66],"code":"POPULAR_IN_SEGMENT","why":"Popular with SMB accounts"},{"p":49,"score":0.1615,"s":[0.0,0.0,0.5219,0.6204],"code":"POPULAR_IN_SEGMENT","why":"Popular with SMB accounts"}],"1029":[{"p":37,"score":0.4509,"s":[0.3154,0.7273,0.3303,0.4792],"code":"SIMILAR","why":"Same subcategory Furniture as Furniture M043"},{"p":12,"score":0.4216,"s":[0.1677,0.2727,1.0,0.4537],"code":"POPULAR_IN_SEGMENT","why":"Popular with Enterprise accounts"},{"p":11,"score":0.4207,"s":[0.2324,0.3636,0.7385,0.6797],"code":"POPULAR_IN_SEGMENT","why":"Popular with Enterprise accounts"},{"p":39,"score":0.4194,"s":[0.2053,0.7273,0.3073,0.845],"code":"SIMILAR","why":"Same subcategory Kitchen as Kitchen M060"},{"p":26,"score":0.407,"s":[0.1757,0.3636,0.8073,0.5167],"code":"POPULAR_IN_SEGMENT","why":"Popular with Enterprise accounts"}],"1030":[{"p":2,"score":0.5681,"s":[0.6527,0.6667,0.2939,0.6704],"code":"BOUGHT_TOGETHER","why":"Customers who bought Kitchen M006 also bought this"},{"p":53,"score":0.5379,"s":[0.6125,0.8889,0.0439,0.3055],"code":"SIMILAR","why":"Same subcategory Outdoor as Outdoor M046"},{"p":36,"score":0.5299,"s":[0.3061,0.8889,0.4781,0.425],"code":"SIMILAR","why":"Same subcategory Kitchen as Kitchen M006"},{"p":58,"score":0.52,"s":[0.519,0.7778,0.2719,0.2206],"code":"SIMILAR","why":"Same brand Stark as Furniture M025"},{"p":60,"score":0.5191,"s":[0.2224,0.8889,0.5219,0.66],"code":"SIMILAR","why":"Same subcategory Team as Team M011"}],"1031":[{"p":33,"score":0.2579,"s":[0.0,0.0,1.0,0.1573],"code":"POPULAR_IN_SEGMENT","why":"Popular with SMB accounts"},{"p":55,"score":0.1987,"s":[0.0,0.0,0.7281,0.3333],"code":"POPULAR_IN_SEGMENT","why":"Popular with SMB accounts"},{"p":20,"score":0.172,"s":[0.0,0.0,0.5219,0.8295],"code":"POPULAR_IN_SEGMENT","why":"Popular with SMB accounts"},{"p":60,"score":0.1635,"s":[0.0,0.0,0.5219,0.66],"code":"POPULAR_IN_SEGMENT","why":"Popular with SMB accounts"},{"p":49,"score":0.1615,"s":[0.0,0.0,0.5219,0.6204],"code":"POPULAR_IN_SEGMENT","why":"Popular with SMB accounts"}],"1032":[{"p":26,"score":0.2758,"s":[0.0,0.0,1.0,0.5167],"code":"POPULAR_IN_SEGMENT","why":"Popular with Mid-Market accounts"},{"p":39,"score":0.2227,"s":[0.0,0.0,0.722,0.845],"code":"POPULAR_IN_SEGMENT","why":"Popular with Mid-Market accounts"},{"p":60,"score":0.2191,"s":[0.0,0.0,0.7444,0.66],"code":"POPULAR_IN_SEGMENT","why":"Popular with Mid-Market accounts"},{"p":27,"score":0.2166,"s":[0.0,0.0,0.7892,0.385],"code":"POPULAR_IN_SEGMENT","why":"Popular with Mid-Market accounts"},{"p":23,"score":0.2114,"s":[0.0,0.0,0.7668,0.3939],"code":"POPULAR_IN_SEGMENT","why":"Popular with Mid-Market accounts"}],"1033":[{"p":49,"score":0.7205,"s":[0.6325,1.0,0.5459,0.6204],"code":"SIMILAR","why":"Same subcategory Tools as Tools M033"},{"p":9,"score":0.6675,"s":[0.7071,1.0,0.2385,0.5],"code":"SIMILAR","why":"Same subcategory Kids as Kids M059"},{"p":26,"score":0.5458,"s":[0.6452,0.2,0.8073,0.5167],"code":"BOUGHT_TOGETHER","why":"Customers who bought Tools M033 also bought this"},{"p":53,"score":0.5406,"s":[1.0,0.2,0.2615,0.3055],"code":"BOUGHT_TOGETHER","why":"Customers who bought Kids M059 also bought this"},{"p":38,"score":0.5378,"s":[0.9856,0.2,0.2844,0.25],"code":"BOUGHT_TOGETHER","why":"Customers who bought Tools M033 also bought this"}],"1034":[{"p":23,"score":0.6941,"s":[0.4569,1.0,0.7668,0.3939],"code":"SIMILAR","why":"Same subcategory Audio as Audio M020"},{"p":30,"score":0.6366,"s":[0.5595,0.7143,0.722,0.3611],"code":"BOUGHT_TOGETHER","why":"Customers who bought Audio M020 also bought this"},{"p":2,"score":0.6112,"s":[0.8032,0.4286,0.5112,0.6704],"code":"BOUGHT_TOGETHER","why":"Customers who bought Decor M044 also bought this"},{"p":39,"score":0.5607,"s":[0.5234,0.4286,0.722,0.845],"code":"BOUGHT_TOGETHER","why":"Customers who bought Decor M044 also bought this"},{"p":27,"score":0.5589,"s":[0.5345,0.4286,0.7892,0.385],"code":"BOUGHT_TOGETHER","why":"Customers who bought Skincare M012 also bought this"}],"1035":[{"p":23,"score":0.6535,"s":[0.3551,1.0,0.7668,0.3939],"code":"SIMILAR","why":"Same subcategory Audio as Audio M020"},{"p":27,"score":0.6351,"s":[0.6246,0.5625,0.7892,0.385],"code":"BOUGHT_TOGETHER","why":"Customers who bought Phones M054 also bought this"},{"p":60,"score":0.4851,"s":[0.3369,0.4375,0.7444,0.66],"code":"POPULAR_IN_SEGMENT","why":"Popular with Mid-Market accounts"},{"p":25,"score":0.4663,"s":[0.497,0.6875,0.0448,0.9999],"code":"SIMILAR","why":"Same category Electronics as Audio M020"},{"p":33,"score":0.4252,"s":[0.5739,0.125,0.6009,0.1573],"code":"BOUGHT_TOGETHER","why":"Customers who bought Outdoor M046 also bought this"}],"1036":[{"p":49,"score":0.6344,"s":[0.8608,0.4286,0.5219,0.6204],"code":"BOUGHT_TOGETHER","why":"Customers who bought Kitchen M006 also bought this"},{"p":24,"score":0.5457,"s":[0.3417,0.8571,0.5,0.537],"code":"SIMILAR","why":"Same subcategory Phones as Phones M036"},{"p":30,"score":0.512,"s":[0.6443,0.7143,0.0877,0.3611],"code":"BOUGHT_TOGETHER","why":"Customers who bought Phones M036 also bought this"},{"p":32,"score":0.4883,"s":[0.2416,1.0,0.25,0.5835],"code":"SIMILAR","why":"Same brand Wayne as Phones M036"},{"p":38,"score":0.4868,"s":[0.3946,1.0,0.0658,0.25],"code":"SIMILAR","why":"Same brand Wayne as Kitchen M006"}],"1037":[{"p":39,"score":0.5831,"s":[0.1508,1.0,0.722,0.845],"code":"SIMILAR","why":"Same subcategory Kitchen as Kitchen M006"},{"p":37,"score":0.5287,"s":[0.2074,0.7857,0.7444,0.4792],"code":"SIMILAR","why":"Same subcategory Furniture as Furniture M007"},{"p":15,"score":0.4373,"s":[0.108,0.6429,0.6996,0.5277],"code":"SIMILAR","why":"Same category Beauty as Makeup M013"},{"p":41,"score":0.4269,"s":[0.2133,0.6429,0.4664,0.6429],"code":"SIMILAR","why":"Same brand Umbra as Kitchen M024"},{"p":26,"score":0.3847,"s":[0.2186,0.0714,1.0,0.5167],"code":"POPULAR_IN_SEGMENT","why":"Popular with Mid-Market accounts"}],"1038":[{"p":34,"score":0.7237,"s":[0.8165,0.625,0.6996,0.6944],"code":"BOUGHT_TOGETHER","why":"Customers who bought Safety M052 also bought this"},{"p":48,"score":0.6919,"s":[0.8165,0.75,0.4888,0.3625],"code":"BOUGHT_TOGETHER","why":"Customers who bought Fasteners M017 also bought this"},{"p":15,"score":0.6029,"s":[0.8165,0.25,0.6996,0.5277],"code":"BOUGHT_TOGETHER","why":"Customers who bought Safety M052 also bought this"},{"p":37,"score":0.5937,"s":[0.6779,0.375,0.7444,0.4792],"code":"BOUGHT_TOGETHER","why":"Customers who bought Fasteners M017 also bought this"},{"p":4,"score":0.4947,"s":[1.0,0.0,0.2556,0.6154],"code":"BOUGHT_TOGETHER","why":"Customers who bought Safety M052 also bought this"}],"1039":[{"p":13,"score":0.5476,"s":[0.739,0.5,0.2719,0.68],"code":"BOUGHT_TOGETHER","why":"Customers who bought Makeup M031 also bought this"},{"p":20,"score":0.5355,"s":[0.3463,0.75,0.5219,0.8295],"code":"SIMILAR","why":"Same subcategory Makeup as Makeup M031"},{"p":53,"score":0.5353,"s":[0.5225,1.0,0.0439,0.3055],"code":"SIMILAR","why":"Same subcategory Outdoor as Outdoor M028"},{"p":59,"score":0.4501,"s":[0.0,1.0,0.4781,0.6111],"code":"SIMILAR","why":"Same subcategory Outdoor as Outdoor M028"},{"p":60,"score":0.426,"s":[0.0,0.875,0.5219,0.66],"code":"SIMILAR","why":"Same brand Soylent as Fitness M027"}],"1040":[{"p":23,"score":0.7352,"s":[0.5595,1.0,0.7668,0.3939],"code":"SIMILAR","why":"Same subcategory Audio as Audio M020"},{"p":30,"score":0.6869,"s":[0.6853,0.7143,0.722,0.3611],"code":"BOUGHT_TOGETHER","why":"Customers who bought Audio M020 also bought this"},{"p":27,"score":0.6498,"s":[0.6547,0.5714,0.7892,0.385],"code":"BOUGHT_TOGETHER","why":"Customers who bought Laptops M055 also bought this"},{"p":13,"score":0.5991,"s":[1.0,0.1429,0.4888,0.68],"code":"BOUGHT_TOGETHER","why":"Customers who bought Laptops M055 also bought this"},{"p":29,"score":0.5364,"s":[0.3956,1.0,0.278,0.1731],"code":"SIMILAR","why":"Same subcategory Audio as Audio M020"}],"1041":[{"p":33,"score":0.2579,"s":[0.0,0.0,1.0,0.1573],"code":"POPULAR_IN_SEGMENT","why":"Popular with SMB accounts"},{"p":55,"score":0.1987,"s":[0.0,0.0,0.7281,0.3333],"code":"POPULAR_IN_SEGMENT","why":"Popular with SMB accounts"},{"p":20,"score":0.172,"s":[0.0,0.0,0.5219,0.8295],"code":"POPULAR_IN_SEGMENT","why":"Popular with SMB accounts"},{"p":60,"score":0.1635,"s":[0.0,0.0,0.5219,0.66],"code":"POPULAR_IN_SEGMENT","why":"Popular with SMB accounts"},{"p":49,"score":0.1615,"s":[0.0,0.0,0.5219,0.6204],"code":"POPULAR_IN_SEGMENT","why":"Popular with SMB accounts"}],"1042":[{"p":26,"score":0.2758,"s":[0.0,0.0,1.0,0.5167],"code":"POPULAR_IN_SEGMENT","why":"Popular with Mid-Market accounts"},{"p":39,"score":0.2227,"s":[0.0,0.0,0.722,0.845],"code":"POPULAR_IN_SEGMENT","why":"Popular with Mid-Market accounts"},{"p":60,"score":0.2191,"s":[0.0,0.0,0.7444,0.66],"code":"POPULAR_IN_SEGMENT","why":"Popular with Mid-Market accounts"},{"p":27,"score":0.2166,"s":[0.0,0.0,0.7892,0.385],"code":"POPULAR_IN_SEGMENT","why":"Popular with Mid-Market accounts"},{"p":23,"score":0.2114,"s":[0.0,0.0,0.7668,0.3939],"code":"POPULAR_IN_SEGMENT","why":"Popular with Mid-Market accounts"}],"1043":[{"p":28,"score":0.6227,"s":[0.4087,1.0,0.5439,0.4642],"code":"SIMILAR","why":"Same subcategory Laptops as Laptops M055"},{"p":33,"score":0.4947,"s":[0.1233,0.625,1.0,0.1573],"code":"POPULAR_IN_SEGMENT","why":"Popular with SMB accounts"},{"p":25,"score":0.4736,"s":[0.2466,0.875,0.25,0.9999],"code":"SIMILAR","why":"Same subcategory Laptops as Laptops M055"},{"p":8,"score":0.4457,"s":[0.4932,0.625,0.0439,1.0],"code":"BOUGHT_TOGETHER","why":"Customers who bought Phones M036 also bought this"},{"p":30,"score":0.442,"s":[0.3488,0.875,0.0877,0.3611],"code":"SIMILAR","why":"Same subcategory Phones as Phones M036"}],"1044":[{"p":33,"score":0.634,"s":[0.6278,0.4167,1.0,0.1573],"code":"BOUGHT_TOGETHER","why":"Customers who bought Phones M018 also bought this"},{"p":25,"score":0.5221,"s":[0.3364,0.9167,0.25,0.9999],"code":"SIMILAR","why":"Same subcategory Laptops as Laptops M001"},{"p":19,"score":0.519,"s":[0.8342,0.25,0.2939,0.7375],"code":"BOUGHT_TOGETHER","why":"Customers who bought Phones M018 also bought this"},{"p":26,"score":0.4734,"s":[0.3355,0.9167,0.1535,0.5167],"code":"SIMILAR","why":"Same subcategory Audio as Audio M038"},{"p":28,"score":0.4694,"s":[0.1504,0.8333,0.5439,0.4642],"code":"SIMILAR","why":"Same subcategory Laptops as Laptops M001"}],"1045":[{"p":31,"score":0.502,"s":[0.8165,0.25,0.278,0.6176],"code":"BOUGHT_TOGETHER","why":"Customers who bought Fasteners M053 also bought this"},{"p":13,"score":0.4828,"s":[0.8165,0.0,0.4888,0.68],"code":"BOUGHT_TOGETHER","why":"Customers who bought Fasteners M053 also bought this"},{"p":45,"score":0.4625,"s":[0.0,1.0,0.4888,0.8055],"code":"SIMILAR","why":"Same subcategory Fasteners as Fasteners M053"},{"p":46,"score":0.4436,"s":[0.0,1.0,0.4888,0.4286],"code":"SIMILAR","why":"Same brand Initech as Fasteners M053"},{"p":17,"score":0.4418,"s":[1.0,0.0,0.0448,0.6111],"code":"BOUGHT_TOGETHER","why":"Customers who bought Fasteners M053 also bought this"}],"1046":[{"p":59,"score":0.6115,"s":[0.608,0.7273,0.4781,0.6111],"code":"BOUGHT_TOGETHER","why":"Customers who bought Kitchen M006 also bought this"},{"p":36,"score":0.5442,"s":[0.3269,0.9091,0.4781,0.425],"code":"SIMILAR","why":"Same subcategory Kitchen as Kitchen M006"},{"p":11,"score":0.5424,"s":[0.7466,0.4545,0.2939,0.6797],"code":"BOUGHT_TOGETHER","why":"Customers who bought Tools M051 also bought this"},{"p":26,"score":0.5283,"s":[0.4102,1.0,0.1535,0.5167],"code":"SIMILAR","why":"Same subcategory Audio as Audio M038"},{"p":23,"score":0.5116,"s":[0.3976,1.0,0.1316,0.3939],"code":"SIMILAR","why":"Same subcategory Audio as Audio M038"}],"1047":[{"p":25,"score":0.6953,"s":[0.7071,1.0,0.25,0.9999],"code":"SIMILAR","why":"Same subcategory Laptops as Laptops M037"},{"p":30,"score":0.48,"s":[0.5,0.8,0.0877,0.3611],"code":"SIMILAR","why":"Same brand Umbra as Safety M034"},{"p":31,"score":0.4504,"s":[0.0,1.0,0.4781,0.6176],"code":"SIMILAR","why":"Same subcategory Laptops as Laptops M037"},{"p":22,"score":0.4401,"s":[0.0,1.0,0.4781,0.4107],"code":"SIMILAR","why":"Same subcategory Laptops as Laptops M037"},{"p":27,"score":0.4319,"s":[0.378,0.4,0.5658,0.385],"code":"BOUGHT_TOGETHER","why":"Customers who bought Safety M034 also bought this"}],"1048":[{"p":49,"score":0.7216,"s":[0.7746,1.0,0.3229,0.6204],"code":"BOUGHT_TOGETHER","why":"Customers who bought Decor M026 also bought this"},{"p":26,"score":0.5932,"s":[0.4719,0.4286,1.0,0.5167],"code":"POPULAR_IN_SEGMENT","why":"Popular with Mid-Market accounts"},{"p":30,"score":0.5768,"s":[0.6243,0.4286,0.722,0.3611],"code":"BOUGHT_TOGETHER","why":"Customers who bought Fragrance M032 also bought this"},{"p":23,"score":0.5637,"s":[0.4523,0.5714,0.7668,0.3939],"code":"POPULAR_IN_SEGMENT","why":"Popular with Mid-Market accounts"},{"p":15,"score":0.5597,"s":[0.3604,0.7143,0.6996,0.5277],"code":"SIMILAR","why":"Same subcategory Fragrance as Fragrance M032"}],"1049":[{"p":26,"score":0.7367,"s":[0.4021,1.0,1.0,0.5167],"code":"SIMILAR","why":"Same subcategory Audio as Audio M002"},{"p":60,"score":0.6816,"s":[0.8349,0.4286,0.7444,0.66],"code":"BOUGHT_TOGETHER","why":"Customers who bought Decor M026 also bought this"},{"p":12,"score":0.6376,"s":[1.0,0.4286,0.3453,0.4537],"code":"BOUGHT_TOGETHER","why":"Customers who bought Tools M051 also bought this"},{"p":33,"score":0.6019,"s":[0.7881,0.4286,0.6009,0.1573],"code":"BOUGHT_TOGETHER","why":"Customers who bought Tools M051 also bought this"},{"p":44,"score":0.5257,"s":[0.9439,0.4286,0.0448,0.1667],"code":"BOUGHT_TOGETHER","why":"Customers who bought Decor M026 also bought this"}],"1050":[{"p":12,"score":0.5588,"s":[0.6081,0.1429,1.0,0.4537],"code":"POPULAR_IN_SEGMENT","why":"Popular with Enterprise accounts"},{"p":20,"score":0.5337,"s":[0.3795,0.5,0.7615,0.8295],"code":"POPULAR_IN_SEGMENT","why":"Popular with Enterprise accounts"},{"p":27,"score":0.5188,"s":[0.2362,0.8571,0.5917,0.385],"code":"SIMILAR","why":"Same subcategory Phones as Phones M018"},{"p":11,"score":0.5156,"s":[0.4746,0.3571,0.7385,0.6797],"code":"BOUGHT_TOGETHER","why":"Customers who bought Skincare M048 also bought this"},{"p":29,"score":0.4818,"s":[0.3898,1.0,0.0688,0.1731],"code":"SIMILAR","why":"Same subcategory Audio as Audio M002"}],"1051":[{"p":26,"score":0.2758,"s":[0.0,0.0,1.0,0.5167],"code":"POPULAR_IN_SEGMENT","why":"Popular with Mid-Market accounts"},{"p":39,"score":0.2227,"s":[0.0,0.0,0.722,0.845],"code":"POPULAR_IN_SEGMENT","why":"Popular with Mid-Market accounts"},{"p":60,"score":0.2191,"s":[0.0,0.0,0.7444,0.66],"code":"POPULAR_IN_SEGMENT","why":"Popular with Mid-Market accounts"},{"p":27,"score":0.2166,"s":[0.0,0.0,0.7892,0.385],"code":"POPULAR_IN_SEGMENT","why":"Popular with Mid-Market accounts"},{"p":23,"score":0.2114,"s":[0.0,0.0,0.7668,0.3939],"code":"POPULAR_IN_SEGMENT","why":"Popular with Mid-Market accounts"}],"1052":[{"p":4,"score":0.7516,"s":[0.9756,0.8889,0.2556,0.6154],"code":"BOUGHT_TOGETHER","why":"Customers who bought Mens M039 also bought this"},{"p":11,"score":0.6824,"s":[0.8983,0.8889,0.0897,0.6797],"code":"BOUGHT_TOGETHER","why":"Customers who bought Mens M039 also bought this"},{"p":1,"score":0.6441,"s":[0.8983,0.8889,0.0224,0.25],"code":"BOUGHT_TOGETHER","why":"Customers who bought Safety M034 also bought this"},{"p":27,"score":0.5548,"s":[0.679,0.2222,0.7892,0.385],"code":"BOUGHT_TOGETHER","why":"Customers who bought Fragrance M050 also bought this"},{"p":25,"score":0.5332,"s":[0.93,0.3333,0.0448,0.9999],"code":"BOUGHT_TOGETHER","why":"Customers who bought Safety M034 also bought this"}],"1053":[{"p":12,"score":0.2727,"s":[0.0,0.0,1.0,0.4537],"code":"POPULAR_IN_SEGMENT","why":"Popular with Enterprise accounts"},{"p":20,"score":0.2318,"s":[0.0,0.0,0.7615,0.8295],"code":"POPULAR_IN_SEGMENT","why":"Popular with Enterprise accounts"},{"p":26,"score":0.2277,"s":[0.0,0.0,0.8073,0.5167],"code":"POPULAR_IN_SEGMENT","why":"Popular with Enterprise accounts"},{"p":28,"score":0.2193,"s":[0.0,0.0,0.7844,0.4642],"code":"POPULAR_IN_SEGMENT","why":"Popular with Enterprise accounts"},{"p":11,"score":0.2186,"s":[0.0,0.0,0.7385,0.6797],"code":"POPULAR_IN_SEGMENT","why":"Popular with Enterprise accounts"}],"1054":[{"p":25,"score":0.465,"s":[0.2241,0.8667,0.2615,0.9999],"code":"SIMILAR","why":"Same subcategory Laptops as Laptops M037"},{"p":24,"score":0.4358,"s":[0.3956,0.4,0.5229,0.537],"code":"BOUGHT_TOGETHER","why":"Customers who bought Kitchen M006 also bought this"},{"p":11,"score":0.4274,"s":[0.322,0.2667,0.7385,0.6797],"code":"POPULAR_IN_SEGMENT","why":"Popular with Enterprise accounts"},{"p":42,"score":0.4193,"s":[0.2313,0.6,0.4771,0.5501],"code":"SIMILAR","why":"Same subcategory Kitchen as Kitchen M006"},{"p":27,"score":0.4046,"s":[0.2434,0.4667,0.5917,0.385],"code":"POPULAR_IN_SEGMENT","why":"Popular with Enterprise accounts"}],"1055":[{"p":33,"score":0.5335,"s":[0.526,0.5385,0.6147,0.1573],"code":"BOUGHT_TOGETHER","why":"Customers who bought Womens M004 also bought this"},{"p":12,"score":0.5302,"s":[0.2977,0.4615,1.0,0.4537],"code":"POPULAR_IN_SEGMENT","why":"Popular with Enterprise accounts"},{"p":28,"score":0.5231,"s":[0.5863,0.2308,0.7844,0.4642],"code":"BOUGHT_TOGETHER","why":"Customers who bought Kitchen M060 also bought this"},{"p":1,"score":0.4708,"s":[0.5929,0.5385,0.2385,0.25],"code":"BOUGHT_TOGETHER","why":"Customers who bought Fitness M045 also bought this"},{"p":30,"score":0.4613,"s":[0.6275,0.3846,0.3073,0.3611],"code":"BOUGHT_TOGETHER","why":"Customers who bought Audio M020 also bought this"}],"1056":[{"p":11,"score":0.7111,"s":[0.4811,1.0,0.7385,0.6797],"code":"SIMILAR","why":"Same subcategory Womens as Womens M040"},{"p":1,"score":0.6713,"s":[0.9622,0.7143,0.2385,0.25],"code":"BOUGHT_TOGETHER","why":"Customers who bought Fragrance M050 also bought this"},{"p":16,"score":0.5806,"s":[0.8408,0.5714,0.2615,0.15],"code":"BOUGHT_TOGETHER","why":"Customers who bought Womens M040 also bought this"},{"p":4,"score":0.5711,"s":[0.9732,0.2857,0.2615,0.6154],"code":"BOUGHT_TOGETHER","why":"Customers who bought Phones M036 also bought this"},{"p":24,"score":0.5672,"s":[0.274,1.0,0.5229,0.537],"code":"SIMILAR","why":"Same subcategory Phones as Phones M036"}],"1057":[{"p":11,"score":0.5361,"s":[0.5438,0.3333,0.7385,0.6797],"code":"BOUGHT_TOGETHER","why":"Customers who bought Tools M051 also bought this"},{"p":33,"score":0.5322,"s":[0.5932,0.4444,0.6147,0.1573],"code":"BOUGHT_TOGETHER","why":"Customers who bought Tools M051 also bought this"},{"p":23,"score":0.5111,"s":[0.4884,0.3333,0.7844,0.3939],"code":"POPULAR_IN_SEGMENT","why":"Popular with Enterprise accounts"},{"p":46,"score":0.4826,"s":[0.4751,0.6667,0.2844,0.4286],"code":"SIMILAR","why":"Same subcategory Tools as Tools M051"},{"p":53,"score":0.4791,"s":[0.746,0.3333,0.2615,0.3055],"code":"BOUGHT_TOGETHER","why":"Customers who bought Kids M059 also bought this"}],"1058":[{"p":14,"score":0.5121,"s":[0.6391,0.4615,0.2844,0.9374],"code":"BOUGHT_TOGETHER","why":"Customers who bought Skincare M048 also bought this"},{"p":4,"score":0.502,"s":[0.3225,0.9231,0.2615,0.6154],"code":"SIMILAR","why":"Same subcategory Mens as Mens M039"},{"p":23,"score":0.4993,"s":[0.4204,0.3846,0.7844,0.3939],"code":"POPULAR_IN_SEGMENT","why":"Popular with Enterprise accounts"},{"p":2,"score":0.4933,"s":[0.3227,0.8462,0.3073,0.6704],"code":"SIMILAR","why":"Same subcategory Womens as Womens M058"},{"p":26,"score":0.4882,"s":[0.3053,0.4615,0.8073,0.5167],"code":"POPULAR_IN_SEGMENT","why":"Popular with Enterprise accounts"}],"1059":[{"p":34,"score":0.7237,"s":[0.8165,0.625,0.6996,0.6944],"code":"BOUGHT_TOGETHER","why":"Customers who bought Fragrance M014 also bought this"},{"p":33,"score":0.6822,"s":[0.5602,1.0,0.6009,0.1573],"code":"SIMILAR","why":"Same subcategory Kitchen as Kitchen M042"},{"p":50,"score":0.6785,"s":[0.8165,0.5,0.6996,0.5394],"code":"BOUGHT_TOGETHER","why":"Customers who bought Fragrance M014 also bought this"},{"p":30,"score":0.5939,"s":[0.7071,0.375,0.722,0.3611],"code":"BOUGHT_TOGETHER","why":"Customers who bought Fragrance M014 also bought this"},{"p":21,"score":0.5545,"s":[0.7923,0.5,0.3004,0.25],"code":"BOUGHT_TOGETHER","why":"Customers who bought Audio M056 also bought this"}],"1060":[{"p":26,"score":0.5516,"s":[0.1269,0.75,1.0,0.5167],"code":"POPULAR_IN_SEGMENT","why":"Popular with Mid-Market accounts"},{"p":2,"score":0.4981,"s":[0.0919,1.0,0.5112,0.6704],"code":"SIMILAR","why":"Same subcategory Womens as Womens M022"},{"p":12,"score":0.4364,"s":[0.0685,1.0,0.3453,0.4537],"code":"SIMILAR","why":"Same subcategory Kids as Kids M023"},{"p":50,"score":0.4281,"s":[0.0969,0.625,0.6996,0.5394],"code":"SIMILAR","why":"Same brand Globex as Womens M022"},{"p":27,"score":0.4278,"s":[0.1531,0.5,0.7892,0.385],"code":"POPULAR_IN_SEGMENT","why":"Popular with Mid-Market accounts"}]},"scores":{"random (chance level)":{"customers":18,"hit":0.2122,"ndcg":0.0658},"global_popularity (baseline)":{"customers":18,"hit":0.1111,"ndcg":0.0489},"segment_popularity":{"customers":18,"hit":0.1667,"ndcg":0.0436},"co_purchase_only":{"customers":18,"hit":0.1111,"ndcg":0.0297},"content_only":{"customers":18,"hit":0.1667,"ndcg":0.0273},"hybrid_default":{"customers":18,"hit":0.1667,"ndcg":0.0666},"hybrid_tuned":{"customers":18,"hit":0.1111,"ndcg":0.0256}},"weights":{"cooc":0.4,"content":0.3,"popularity":0.25,"margin":0.05},"in_use":"hybrid_default","pattern":{"category":0.262,"subcategory":0.286,"brand":0.312},"holdout":[["2026-07-01","2026-11-01"]],"generated":"2026-12-02","model":"hybrid-v1"};
+
+const SIGNALS = [
+  { key: 'cooc', label: 'Bought together', color: 'var(--sig-cooc)' },
+  { key: 'content', label: 'Similar product', color: 'var(--sig-content)' },
+  { key: 'popularity', label: 'Popular in segment', color: 'var(--sig-pop)' },
+  { key: 'margin', label: 'Margin', color: 'var(--sig-margin)' },
+];
+const BUBBLE = { BOUGHT_TOGETHER: 'cooc', SIMILAR: 'content', POPULAR_IN_SEGMENT: 'pop', POPULAR: 'pop', HIGH_MARGIN: 'margin' };
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const date = d => `${+d.slice(8, 10)} ${MON[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`;
+const money = v => '$' + Math.round(v).toLocaleString('en-US');
+const pct = v => Math.round(v * 100) + '%';
+const initials = n => n.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+const avClass = seg => seg === 'Mid-Market' ? 'mid' : seg === 'SMB' ? 'smb' : '';
+
+if (!D) {
+  $('#nodata').hidden = false;
+} else {
+  const W = D.weights && Object.keys(D.weights).length ? D.weights : { cooc: 0.4, content: 0.3, popularity: 0.25, margin: 0.05 };
+  const P = D.products;
+
+  // One summary row per account, most recent buyers first, never-ordered last.
+  const accounts = Object.entries(D.customers).map(([id, c]) => {
+    const h = D.history[id] || [];
+    return {
+      id, name: c[0], segment: c[1], region: c[2], manager: c[3], terms: c[4], history: h,
+      orders: new Set(h.map(l => l[4])).size,
+      last: h.length ? h[0][0] : '',
+      spent: h.reduce((t, l) => t + l[3], 0),
+    };
+  }).sort((a, b) => (b.last || '').localeCompare(a.last || '') || a.name.localeCompare(b.name));
+  const byId = Object.fromEntries(accounts.map(a => [a.id, a]));
+  const segments = ['All', ...[...new Set(accounts.map(a => a.segment))].sort()];
+
+  const state = { q: '', seg: 'All', id: null };
+  try {
+    const m = /account=(\d+)/.exec(location.hash);
+    if (m && byId[m[1]]) state.id = m[1];
+  } catch (e) {}
+  if (!state.id) state.id = accounts[0].id;
+
+  $('#stamp').textContent = `Model ${D.model}, built ${date(D.generated)}`;
+  $('#work').hidden = false;
+
+  // ---------- segment filter ----------
+  $('#seg').innerHTML = segments.map(s => `<button type="button" data-seg="${esc(s)}" aria-pressed="${s === state.seg}">${esc(s)}</button>`).join('');
+  $('#seg').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    state.seg = b.dataset.seg;
+    $('#seg').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    renderList();
+  });
+  $('#q').addEventListener('input', e => { state.q = e.target.value.trim().toLowerCase(); renderList(); });
+
+  // ---------- account list ----------
+  function renderList() {
+    const shown = accounts.filter(a =>
+      (state.seg === 'All' || a.segment === state.seg) && (!state.q || a.name.toLowerCase().includes(state.q)));
+    $('#count').textContent = shown.length === accounts.length ? `${accounts.length} accounts` : `${shown.length} of ${accounts.length} accounts`;
+    if (!shown.length) {
+      $('#list').innerHTML = `<li class="none">No account matches that search.<br><button type="button" class="btn" id="clear">Clear search and filter</button></li>`;
+      $('#clear').addEventListener('click', () => {
+        state.q = ''; state.seg = 'All'; $('#q').value = '';
+        $('#seg').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.seg === 'All'));
+        renderList(); $('#q').focus();
+      });
+      return;
+    }
+    $('#list').innerHTML = shown.map(a => `
+      <li><button type="button" class="acct" data-id="${a.id}" aria-current="${a.id === state.id}">
+        <span class="av ${avClass(a.segment)}" aria-hidden="true">${esc(initials(a.name))}</span>
+        <span><span class="an">${esc(a.name)}</span><span class="am">${esc(a.segment)}, ${esc(a.region)}</span></span>
+        <span class="ao num">${a.orders ? (a.orders === 1 ? '1 order' : a.orders + ' orders') : 'New'}</span>
+      </button></li>`).join('');
+  }
+  $('#list').addEventListener('click', e => {
+    const b = e.target.closest('.acct'); if (!b) return;
+    select(b.dataset.id);
+  });
+
+  function select(id) {
+    state.id = id;
+    $('#list').querySelectorAll('.acct').forEach(b => b.setAttribute('aria-current', b.dataset.id === id));
+    try { history.replaceState(null, '', '#account=' + id); } catch (e) {}
+    renderBrief();
+    // If the page was scrolled, the update would happen off screen: bring it into view.
+    const brief = $('#brief');
+    const top = brief.getBoundingClientRect().top;
+    if (top < 64 || top > window.innerHeight * 0.6) brief.scrollIntoView({ block: 'start' });
+    brief.classList.remove('fresh'); void brief.offsetWidth; brief.classList.add('fresh');
+  }
+
+  // ---------- the brief ----------
+  function pillbar(r) {
+    const parts = SIGNALS.map((s, i) => ({ ...s, v: W[s.key] * r.s[i] })).filter(p => p.v > 0.0005);
+    const spans = parts.map(p => `<span style="width:${(p.v * 100).toFixed(1)}%;background:${p.color}"></span>`).join('');
+    const said = [...parts].sort((a, b) => b.v - a.v).map(p => `${p.label} ${p.v.toFixed(2)}`).join(', ');
+    return `<div class="why">
+      <div class="pillbar" role="img" aria-label="Score ${r.score.toFixed(2)} out of 1: ${esc(said)}" title="${esc(said)}">${spans}</div>
+      <div class="score"><span>Score out of 1</span><b class="num">${r.score.toFixed(2)}</b></div>
+    </div>`;
+  }
+
+  function renderBrief() {
+    const a = byId[state.id];
+    const recs = D.recs[a.id] || [];
+    const cold = !a.history.length;
+
+    const picks = recs.length ? `<ol class="picks">${recs.map((r, i) => {
+      const p = P[r.p];
+      return `<li class="pick">
+        <div class="rank num" aria-hidden="true">${i + 1}</div>
+        <div>
+          <div class="pname">${esc(p[0])}</div>
+          <div class="pmeta">${esc(p[1])}, ${esc(p[2])}, ${esc(p[3])}. List price <span class="num">${money(p[4])}</span></div>
+          <p class="bubble ${BUBBLE[r.code] || ''}">${esc(r.why)}.</p>
+        </div>
+        ${pillbar(r)}
+      </li>`;
+    }).join('')}</ol>` : `<div class="empty">No recommendations were generated for this account. Rerun the recommender to include it.</div>`;
+
+    const hist = cold
+      ? `<div class="empty">No orders yet. The picks above come from what other ${esc(a.segment)} accounts buy most.</div>`
+      : `<table class="tbl">
+          <thead><tr><th scope="col">Date</th><th scope="col">Product</th><th scope="col" class="r hide-sm">Qty</th><th scope="col" class="r">Net</th></tr></thead>
+          <tbody>${a.history.map(l => {
+            const p = P[l[1]] || ['Unknown product', '', '', ''];
+            return `<tr><td class="num">${date(l[0])}</td><td>${esc(p[0])}<span class="sub">${esc(p[1])}, ${esc(p[3])}</span></td><td class="r num hide-sm">${l[2]}</td><td class="r num">${money(l[3])}</td></tr>`;
+          }).join('')}</tbody>
+        </table>`;
+
+    $('#brief').innerHTML = `
+      <section class="surface who" aria-labelledby="who-h">
+        <div class="top">
+          <span class="av ${avClass(a.segment)}" aria-hidden="true">${esc(initials(a.name))}</span>
+          <div>
+            <h2 id="who-h">${esc(a.name)}</h2>
+            <div class="sub">${esc(a.segment)} account in ${esc(a.region)}, looked after by ${esc(a.manager)}. Pays on ${esc(a.terms)}.</div>
+          </div>
+        </div>
+        <dl class="facts">
+          <div><dt>Orders</dt><dd class="num">${a.orders}</dd></div>
+          <div><dt>Products bought</dt><dd class="num">${new Set(a.history.map(l => l[1])).size}</dd></div>
+          <div><dt>Net spend</dt><dd class="num">${money(a.spent)}</dd></div>
+          <div><dt>Last order</dt><dd class="num">${a.last ? date(a.last) : 'None yet'}</dd></div>
+        </dl>
+      </section>
+
+      <section class="surface block" aria-labelledby="picks-h">
+        <div class="bhead">
+          <div><h3 id="picks-h">Offer next</h3><p>Products this account has not bought yet, best first.</p></div>
+          <ul class="key" aria-label="What the score is made of">
+            ${SIGNALS.map(s => `<li><i style="background:${s.color}"></i>${s.label}</li>`).join('')}
+          </ul>
+        </div>
+        ${cold ? `<p class="cold">This account has never ordered, so only segment popularity and margin can score its picks.</p>` : ''}
+        ${picks}
+      </section>
+
+      <div class="split">
+        <section class="surface block" aria-labelledby="hist-h">
+          <div class="bhead"><div><h3 id="hist-h">Bought so far</h3><p>The orders the picks are based on, newest first.</p></div></div>
+          ${hist}
+        </section>
+        ${trust()}
+      </div>
+    `;
+  }
+
+  // ---------- how far to trust this ----------
+  function trust() {
+    const S = D.scores || {};
+    const ours = S[D.in_use], rnd = S['random (chance level)'], pop = S['global_popularity (baseline)'];
+    if (!ours || !rnd || !pop) return '';
+    const [start, end] = (D.holdout && D.holdout[0]) || [];
+    let period = 'the most recent months';
+    if (start && end) {
+      const e = new Date(end + 'T00:00:00Z'); e.setUTCDate(e.getUTCDate() - 1);
+      period = `${MON[+start.slice(5, 7) - 1]} to ${MON[e.getUTCMonth()]} ${e.getUTCFullYear()}`;
+    }
+    const hits = Math.round(ours.hit * ours.customers);
+    const max = Math.max(ours.hit, rnd.hit, pop.hit) || 1;
+    const row = (name, s, cls = '') => `<div class="${cls}"><dt>${name}</dt><dd><div class="t"><span style="width:${(s.hit / max * 100).toFixed(1)}%"></span></div></dd><dd class="v num">${pct(s.hit)}</dd></div>`;
+    const ps = Object.values(D.pattern || {});
+    const noPattern = ps.length && ps.every(p => p >= 0.05);
+    return `<aside class="surface trust" aria-labelledby="trust-h">
+      <h3 id="trust-h">How far to trust these picks</h3>
+      <p>We hid the orders from ${period} and asked the model to predict them. For <b>${hits} of ${ours.customers}</b> accounts, one of the five picks was something they went on to buy. Random picks did about as well.</p>
+      <dl class="cmp" aria-label="Accounts where a pick was bought">
+        ${row('This model', ours, 'ours')}
+        ${row('Random picks', rnd)}
+        ${row('Most popular', pop)}
+      </dl>
+      ${noPattern ? `<p>The data is the reason, not the model: customers here buy across categories and brands no more often than chance. Use the picks to start a conversation, not as a forecast.</p>` : ''}
+      <small>On test data with a real buying pattern, the same model found a bought product about three times as often as random picks.</small>
+    </aside>`;
+  }
+
+  renderList();
+  renderBrief();
+}
+</script>
+</body>
+</html>

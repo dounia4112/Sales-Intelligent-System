@@ -1,5 +1,5 @@
-data/
-warehouse/
+/data/
+/warehouse/
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
@@ -81,7 +81,7 @@ target/
 # Jupyter Notebook
 .ipynb_checkpoints
 
-.ipynb
+*.ipynb
 
 # IPython
 profile_default/
@@ -222,8 +222,15 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
-# Dashboard: only the published HTML dashboard is tracked
+# Dashboard: only the published HTML pages and the recommendations page builder are tracked
 dashboard/*
 !dashboard/html/
 dashboard/html/*
 !dashboard/html/index.html
+!dashboard/html/recommendations.html
+!dashboard/build_recommendations.py
+!dashboard/recommendations.template.html
+
+# Web app: dependencies and the built frontend are rebuilt by Docker
+node_modules/
+frontend/dist/
